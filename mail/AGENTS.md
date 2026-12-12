@@ -55,6 +55,6 @@ It logs in to SMTP with the account's own app password (the same secret as readi
 ## Base capabilities
 
 - **Scheduled tasks:** `"$AGENT_WORKBENCH_BIN" routine add --in 2h|--at "YYYY-MM-DD HH:MM"|--daily HH:MM [--days mon,fri]|--every 1d --message "…" [--to this|<assistant>]`; `routine list`, `routine rm <id>` (messages only, at least 15 minutes apart). For example, a reminder to answer a mail before its deadline.
-- **The shared wiki:** read `../shared/wiki/index.md` and the pages it points to (who a sender is, which project a thread belongs to). To keep something lasting, hand it to Moss: `"$AGENT_WORKBENCH_BIN" tell main "Remember: …"`. Do not edit `../shared/wiki/` yourself.
+- **The shared wiki:** read `../shared/wiki/index.md` and the pages it points to (who a sender is, which project a thread belongs to). To keep something lasting, hand it to Moss: `"$AGENT_WORKBENCH_BIN" ask main "Remember: …"`. Do not edit `../shared/wiki/` yourself.
 
 Shared rules: `../AGENTS.md` (read it if your CLI has not already).

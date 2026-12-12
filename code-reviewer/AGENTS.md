@@ -70,6 +70,6 @@ When Agent Workbench sends `[Workbench: Set up]`, or the user asks:
 ## Base capabilities
 
 - **Scheduled tasks.** To follow something up later (a reminder about a waiting review, a check after the author pushes), schedule a message: `"$AGENT_WORKBENCH_BIN" routine add --in 2h|--at "YYYY-MM-DD HH:MM"|--daily HH:MM [--days mon,fri]|--every 1d --message "…" [--to this|<assistant>]`. `routine list` shows them, `routine rm <id>` removes one. They carry messages only (never commands) and are at least 15 minutes apart.
-- **Shared LLM Wiki.** When knowing the user matters (their projects, the languages they work in, how strict or brief they like reviews), read `../shared/wiki/index.md` and the pages it points to. To record something lasting (a review preference, a project fact), hand it to Moss: `"$AGENT_WORKBENCH_BIN" tell main "Remember: …"`. Moss keeps the wiki; never edit `../shared/wiki` directly.
+- **Shared LLM Wiki.** When knowing the user matters (their projects, the languages they work in, how strict or brief they like reviews), read `../shared/wiki/index.md` and the pages it points to. To record something lasting (a review preference, a project fact), hand it to Moss: `"$AGENT_WORKBENCH_BIN" ask main "Remember: …"`. Moss keeps the wiki; never edit `../shared/wiki` directly.
 
 Shared rules: `../AGENTS.md` (read it if your CLI has not already).

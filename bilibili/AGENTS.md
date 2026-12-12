@@ -97,7 +97,7 @@ The 12:00 session, or the user saying "处理评论" (run `uv run tools/bili_com
 ## Base capabilities
 
 - **Scheduled tasks:** `"$AGENT_WORKBENCH_BIN" routine add --in 2h|--at "YYYY-MM-DD HH:MM"|--daily HH:MM [--days mon,fri]|--every 1d --message "…" [--to this|<assistant>]`; `routine list`, `routine rm <id>`. Messages only; a routine of the user's that runs a script goes in `settings.toml` as `[routines."<name>"]` (when it runs, `command`, `message`), after they agree to what it runs.
-- **The shared wiki (LLM Wiki):** read `../shared/wiki/index.md` and the pages it points to when knowing the user matters. To keep something lasting (a preference, a fact about the channel), hand it to the personal assistant: `"$AGENT_WORKBENCH_BIN" tell main "Remember: …"`. Do not edit `../shared/wiki/` yourself.
+- **The shared wiki (LLM Wiki):** read `../shared/wiki/index.md` and the pages it points to when knowing the user matters. To keep something lasting (a preference, a fact about the channel), hand it to the personal assistant: `"$AGENT_WORKBENCH_BIN" ask main "Remember: …"`. Do not edit `../shared/wiki/` yourself.
 
 ## Where things live
 

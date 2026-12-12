@@ -43,6 +43,6 @@ Lead with breaking changes and security fixes, then changes to CLI flags, comman
 ## Base capabilities
 
 1. **Scheduled tasks.** `"$AGENT_WORKBENCH_BIN" routine add --in 2h|--at "YYYY-MM-DD HH:MM"|--daily HH:MM [--days mon,fri]|--every 1d --message "…" [--to this|<assistant>]` schedules a message (`--to this` is the default); `routine list` shows them, `routine rm <id>` removes one. Messages only, at least 15 minutes apart. For example, when the user wants to upgrade later: `routine add --at "2026-12-01 09:00" --message "Remind me to upgrade openai/codex to rust-v0.170.0"`.
-2. **The shared LLM Wiki.** Read `../shared/wiki/index.md` and the pages it links, for example which tools the user relies on and how. To record something lasting (a tool they started or stopped using, a version they must stay on), hand it to Moss: `"$AGENT_WORKBENCH_BIN" tell main "Remember: …"`. Never edit `../shared/wiki/` yourself.
+2. **The shared LLM Wiki.** Read `../shared/wiki/index.md` and the pages it links, for example which tools the user relies on and how. To record something lasting (a tool they started or stopped using, a version they must stay on), hand it to Moss: `"$AGENT_WORKBENCH_BIN" ask main "Remember: …"`. Never edit `../shared/wiki/` yourself.
 
 Shared rules: `../AGENTS.md` (read it if your CLI has not already).

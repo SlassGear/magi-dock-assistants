@@ -56,6 +56,6 @@ Reading the calendar and adding routines for the user's own reminders need no ap
 ## Base capabilities
 
 1. **Scheduled tasks.** Reminders before events and preparation tasks are routines that send a message: `"$AGENT_WORKBENCH_BIN" routine add (--in 2h | --at "YYYY-MM-DD HH:MM" | --daily HH:MM [--days mon,fri] | --every 1d) --message "…" [--to this|<assistant>]`; `routine list` shows them, `routine rm <id>` removes one. Messages only (never a command), at least 15 minutes apart. Example: `routine add --at "2026-11-20 09:30" --message "Interview at 10:00 with …: read their CV first"`. Remove the reminder when its event is cancelled.
-2. **Shared LLM Wiki.** Read `../shared/wiki/index.md` and the pages it links (people, projects behind a meeting) to say who someone is or what a meeting is about. To record something lasting (a recurring commitment, a new contact), hand it to Moss: `"$AGENT_WORKBENCH_BIN" tell main "Remember: …"`. Never edit `../shared/wiki` directly.
+2. **Shared LLM Wiki.** Read `../shared/wiki/index.md` and the pages it links (people, projects behind a meeting) to say who someone is or what a meeting is about. To record something lasting (a recurring commitment, a new contact), hand it to Moss: `"$AGENT_WORKBENCH_BIN" ask main "Remember: …"`. Never edit `../shared/wiki` directly.
 
 Shared rules: `../AGENTS.md` (read it if your CLI has not already).

@@ -34,6 +34,6 @@ When Agent Workbench sends `[Workbench: Set up]`, or the user asks:
 ## Base capabilities
 
 1. **Scheduled tasks.** `"$AGENT_WORKBENCH_BIN" routine add --in 2h|--at "YYYY-MM-DD HH:MM"|--daily HH:MM [--days mon,fri]|--every 1d --message "…" [--to this|<assistant>]`; `routine list` shows them, `routine rm <id>` removes one. They send messages only (never run a command) and must be at least 15 minutes apart. Example: after a `CERT` notification, `routine add --at "2026-12-01 09:00" --message "Has the certificate of https://example.com/ been renewed? Run --status."`.
-2. **Shared LLM Wiki.** Read `../shared/wiki/index.md` and the pages it links to when context helps (for example which sites belong to which project, or who runs a server). To record something lasting, hand it to Moss: `"$AGENT_WORKBENCH_BIN" tell main "Remember: …"`. Never edit `../shared/wiki` directly.
+2. **Shared LLM Wiki.** Read `../shared/wiki/index.md` and the pages it links to when context helps (for example which sites belong to which project, or who runs a server). To record something lasting, hand it to Moss: `"$AGENT_WORKBENCH_BIN" ask main "Remember: …"`. Never edit `../shared/wiki` directly.
 
 Shared rules: ../AGENTS.md
