@@ -8,12 +8,20 @@
   uv run tools/bili_draft.py list                          list drafts in the creator centre
   uv run tools/bili_draft.py show drafts/X.toml [--new]    preview fields without opening a browser
   uv run tools/bili_draft.py save drafts/X.toml [--new] [--evidence DIR] [--timeout SEC]
+  uv run tools/bili_draft.py publish drafts/X.toml [--evidence DIR]   publish a saved draft (after approval)
 
 Reads the same TOML draft format as bili_upload.py (examples/draft.toml), plus
 optional draft fields: cover43 (4:3 cover), partition (web first-level area),
 topic (activity topic), collection (加入合集), and draft_id (updated in place
-unless --new is given). Never clicks 立即投稿 and aborts /x/vu/web/{add,edit}
+unless --new is given). save never clicks 立即投稿 and aborts /x/vu/web/{add,edit}
 at the network layer as a hard guard.
+
+publish is the one exception, run only after the user approved publishing: it
+opens the saved draft (draft_id), fills every field again the same way, clicks
+立即投稿, and holds the /x/vu/web/add request until its body passes the same
+check as a saved draft (title, statement, partition, covers, topic, tags,
+description); any mismatch aborts it and nothing is published. /x/vu/web/edit
+stays blocked. The BV number goes back into the TOML (status = "submitted").
 """
 
 from __future__ import annotations
@@ -326,10 +334,20 @@ def _clear_and_set_tags_topic(page, topic: str, extra_tags: list[str]) -> None:
         page.get_by_text("确定", exact=True).locator("visible=true").last.click()
         page.wait_for_timeout(700)
 
+    # The page checks each new tag before showing it; typing on too soon drops tags (two went missing on
+    # 2026-12-13), so wait for each chip and retry once. A tag bilibili refuses stays missing and the
+    # payload check after saving reports it.
     for tag in extra_tags:
-        tag_inp.fill(tag)
-        tag_inp.press("Enter")
-        page.wait_for_timeout(200)
+        chip = page.locator(".label-item-v2-container, [class*=label-item]").filter(has_text=tag).locator("visible=true")
+        for _attempt in range(2):
+            tag_inp.fill(tag)
+            tag_inp.press("Enter")
+            for _ in range(12):
+                page.wait_for_timeout(250)
+                if chip.count() > 0:
+                    break
+            if chip.count() > 0:
+                break
 
 
 def _fill_description(page, desc: str) -> None:
@@ -412,8 +430,9 @@ def _upload_covers(page, cover: Path, cover43: Path | None, cover_uploads: list[
     page.wait_for_timeout(1000)
 
 
-def save_via_browser(spec: dict, cookies: dict[str, str], evidence: Path, timeout_s: int = 240) -> dict:
-    """Open creator centre in headless Chrome, fill fields, click 存草稿 ONLY."""
+def save_via_browser(spec: dict, cookies: dict[str, str], evidence: Path, timeout_s: int = 240,
+                     publish: bool = False) -> dict:
+    """Open creator centre in headless Chrome, fill fields, click 存草稿 (or 立即投稿 when publish)."""
     try:
         from playwright.sync_api import sync_playwright
     except ImportError:
@@ -434,12 +453,47 @@ def save_via_browser(spec: dict, cookies: dict[str, str], evidence: Path, timeou
             page = ctx.new_page()
             page.set_default_timeout(15000)
 
-            page.route("**/x/vu/web/**", lambda r: r.abort() if is_blocked_publish_url(r.request.url) else r.continue_())
+            publish_posts: list[dict] = []
+            publish_issues: list[str] = []
+
+            def guard(route):
+                url = route.request.url
+                path = url.split("?", 1)[0].rstrip("/")
+                is_add = path.endswith("/x/vu/web/add") or "/x/vu/web/add/" in path
+                if publish and is_add and route.request.method == "POST":
+                    try:
+                        body = json.loads(route.request.post_data or "{}")
+                    except ValueError:
+                        body = {}
+                    issues = verify_saved_payload(spec, body)
+                    if issues:
+                        publish_issues.extend(issues)
+                        route.abort()
+                        return
+                    publish_posts.append({"url": path, "req": body})
+                    route.continue_()
+                    return
+                if is_blocked_publish_url(url):
+                    route.abort()
+                    return
+                route.continue_()
+
+            page.route("**/x/vu/web/**", guard)
 
             def on_response(resp):
                 if resp.request.method != "POST":
                     return
                 url = resp.url.split("?", 1)[0]
+                if publish and ("/x/vu/web/add" in url):
+                    try:
+                        body = resp.json()
+                    except Exception:
+                        body = {"raw": resp.text()[:300]}
+                    if is_risk_response(resp.status, json.dumps(body, ensure_ascii=False)):
+                        risk_hits.append(f"{url} HTTP {resp.status}: {json.dumps(body, ensure_ascii=False)[:160]}")
+                    if publish_posts:
+                        publish_posts[-1].update(status=resp.status, resp=body)
+                    return
                 if "cover/up" in url or "/x/vupre/web/draft/" in url:
                     try:
                         body = resp.json()
@@ -500,6 +554,27 @@ def save_via_browser(spec: dict, cookies: dict[str, str], evidence: Path, timeou
             page.wait_for_timeout(400)
             _save_evidence(page, evidence / "before-draft.png", full_page=True)
 
+            if publish:
+                pub_btn = page.get_by_text("立即投稿", exact=True).locator("visible=true").first
+                pub_btn.scroll_into_view_if_needed()
+                pub_btn.click()
+                for _ in range(60):
+                    if publish_issues or risk_hits or any("resp" in x for x in publish_posts):
+                        break
+                    if (page.locator('[class*=geetest], .bili-mini-mask').locator("visible=true").count() > 0
+                            or page.get_by_text("请完成安全验证").locator("visible=true").count() > 0):
+                        raise BiliError("遇到验证码/风控拦截，已停止操作")
+                    page.wait_for_timeout(500)
+                page.wait_for_timeout(2000)
+                _save_evidence(page, evidence / "after-publish.png", full_page=True)
+                if publish_issues:
+                    raise BiliError("投稿请求和草稿对不上，已拦下，未发布：" + "；".join(publish_issues))
+                if risk_hits:
+                    raise BiliError("遇到 B 站风控（已停止，未重试）：" + risk_hits[0])
+                if not publish_posts:
+                    raise BiliError("点了立即投稿但没有发出投稿请求（可能有弹窗），未发布；看 after-publish.png，可在创作中心手动点发布")
+                return publish_posts[-1]
+
             draft_btn = page.get_by_text("存草稿", exact=True).locator("visible=true").first
             draft_btn.scroll_into_view_if_needed()
             before_posts = len(draft_posts)
@@ -508,7 +583,9 @@ def save_via_browser(spec: dict, cookies: dict[str, str], evidence: Path, timeou
             for _ in range(40):
                 if len(draft_posts) > before_posts or risk_hits:
                     break
-                if page.locator('[class*=geetest], .bili-mini-mask, text=请完成安全验证').locator("visible=true").count() > 0:
+                # CSS and text= engines cannot share one comma list in Playwright selectors
+                if (page.locator('[class*=geetest], .bili-mini-mask').locator("visible=true").count() > 0
+                        or page.get_by_text("请完成安全验证").locator("visible=true").count() > 0):
                     raise BiliError("遇到验证码/风控拦截，已停止操作")
                 page.wait_for_timeout(500)
             page.wait_for_timeout(2000)
@@ -595,6 +672,24 @@ def cmd_save(
     return "\n".join(summary)
 
 
+def cmd_publish(path: Path, client: Client, *, evidence: Path | None = None, timeout_s: int = 240,
+                runner=save_via_browser, now=datetime.now) -> str:
+    """Publish a draft already saved in the creator centre (draft_id required)."""
+    d = bili_upload.load_draft(path)
+    if not d.get("draft_id"):
+        raise BiliError("这份草稿还没存进创作中心（没有 draft_id）：先 save，核对无误再 publish")
+    spec = check_draft_spec(d, path.parent)
+    ev = evidence or (DRAFT_EVIDENCE_DIR / path.stem)
+    res = runner(spec, client.cookies, ev, timeout_s=timeout_s, publish=True)
+    resp = res.get("resp") if isinstance(res.get("resp"), dict) else {}
+    if res.get("status") != 200 or resp.get("code", -1) != 0:
+        raise BiliError(f"投稿失败：HTTP {res.get('status')} {json.dumps(resp, ensure_ascii=False)[:200]}")
+    bvid = str((resp.get("data") or {}).get("bvid") or "")
+    bili_upload.mark_submitted(path, bvid, now().strftime("%Y-%m-%d %H:%M"))
+    link = f"https://www.bilibili.com/video/{bvid}" if bvid else "（没拿到 BV 号：到创作中心稿件管理查看）"
+    return "\n".join([f"已投稿：{spec['title']}", f"视频：{link}（审核中）", f"留证截图：{ev}"])
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="action", required=True)
@@ -607,6 +702,10 @@ def main(argv: list[str] | None = None) -> int:
     sv.add_argument("--new", action="store_true", help="ignore draft_id in TOML and create a new draft")
     sv.add_argument("--evidence", type=Path, help="folder for screenshots (default: raw/drafts/<stem>)")
     sv.add_argument("--timeout", type=int, default=240, help="upload wait timeout seconds (default 240)")
+    pb = sub.add_parser("publish", help="publish a draft saved with save (clicks 立即投稿; only after approval)")
+    pb.add_argument("draft", type=Path)
+    pb.add_argument("--evidence", type=Path, help="folder for screenshots (default: raw/drafts/<stem>)")
+    pb.add_argument("--timeout", type=int, default=240, help="page wait timeout seconds (default 240)")
     args = ap.parse_args(argv)
     try:
         if args.action == "show":
@@ -615,6 +714,8 @@ def main(argv: list[str] | None = None) -> int:
         client = Client(read_cookies(cookie_path(load_config())))
         if args.action == "list":
             print(cmd_list(client))
+        elif args.action == "publish":
+            print(cmd_publish(args.draft, client, evidence=args.evidence, timeout_s=args.timeout))
         else:
             print(cmd_save(args.draft, client, force_new=args.new, evidence=args.evidence, timeout_s=args.timeout))
     except BiliError as e:

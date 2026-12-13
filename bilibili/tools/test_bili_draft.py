@@ -193,6 +193,38 @@ class TestSpecAndCommands(unittest.TestCase):
         self.assertEqual(seen[2][0], None)
         self.assertEqual(tomllib.loads(self.toml.read_text(encoding="utf-8"))["draft_id"], 889)
 
+    def test_cmd_publish_needs_saved_draft_and_records_bvid(self):
+        calls = []
+
+        def fake_runner(spec, cookies, evidence, timeout_s=240, publish=False):
+            calls.append((spec["draft_id"], publish))
+            return {"url": "/x/vu/web/add/v3", "status": 200, "resp": {"code": 0, "data": {"aid": 1, "bvid": "BV1xx411c7mD"}}}
+
+        with self.assertRaisesRegex(bd.BiliError, "draft_id"):
+            bd.cmd_publish(self.toml, FakeClient([]), evidence=self.dir / "ev", runner=fake_runner)
+        self.assertEqual(calls, [])
+
+        bd.mark_draft_saved(self.toml, 888, "2026-12-13 17:00")
+        out = bd.cmd_publish(self.toml, FakeClient([]), evidence=self.dir / "ev", runner=fake_runner,
+                             now=lambda: datetime(2026, 12, 13, 17, 5))
+        self.assertEqual(calls, [(888, True)])
+        self.assertIn("https://www.bilibili.com/video/BV1xx411c7mD", out)
+        done = tomllib.loads(self.toml.read_text(encoding="utf-8"))
+        self.assertEqual((done["status"], done["bvid"]), ("submitted", "BV1xx411c7mD"))
+        # a submitted draft is refused by validation: no second publish
+        with self.assertRaises(bd.BiliError):
+            bd.cmd_publish(self.toml, FakeClient([]), evidence=self.dir / "ev", runner=fake_runner)
+
+    def test_cmd_publish_reports_refused_request(self):
+        bd.mark_draft_saved(self.toml, 888, "2026-12-13 17:00")
+
+        def failing(spec, cookies, evidence, timeout_s=240, publish=False):
+            return {"status": 200, "resp": {"code": 21070, "message": "标题重复"}}
+
+        with self.assertRaisesRegex(bd.BiliError, "投稿失败"):
+            bd.cmd_publish(self.toml, FakeClient([]), evidence=self.dir / "ev", runner=failing)
+        self.assertNotIn("submitted", self.toml.read_text(encoding="utf-8"))
+
 
 if __name__ == "__main__":
     unittest.main()

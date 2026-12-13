@@ -4,6 +4,9 @@
 # cover, topic and optional collection):
 #   uv run tools/bili_draft.py show drafts/<file>.toml
 #   uv run tools/bili_draft.py save drafts/<file>.toml
+# Publish that saved draft (needs draft_id; only after the user approves
+# publishing; adds status and bvid):
+#   uv run tools/bili_draft.py publish drafts/<file>.toml
 # Direct submission workflow (via biliup, adds status, bvid, submitted_at):
 #   uv run tools/bili_upload.py submit drafts/<file>.toml
 
