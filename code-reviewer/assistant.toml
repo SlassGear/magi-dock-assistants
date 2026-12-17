@@ -10,7 +10,7 @@ memory = "state"
 # what it can do, and requests to try. Keep them true when the procedure
 # changes.
 description = "Handles GitHub pull requests waiting for your review: records them, reviews them when you agree, and posts only after you approve."
-capabilities = ["Every 30 minutes, finds PRs that ask you or your team for review, and those still needing review", "Reviews the code read-only with a subagent once you agree", "Posts review comments to GitHub only after you approve them", "Keeps the queue of pending reviews"]
+capabilities = ["Every 30 minutes, finds PRs that ask you or your team for review, and those still needing review", "Reviews code read-only with a subagent along Correctness, Standards and Spec axes once you agree", "Posts review comments to GitHub only after you approve them", "Keeps the queue of pending reviews"]
 examples = ["Which PRs are waiting for my review?", "Review owner/repo#123", "Skip #45"]
 # What it needs from you; setup asks for it, one step at a time.
 requires = ["GitHub: a signed-in gh CLI (gh auth login), or a GitHub MCP server", "Optional: a Linear MCP server or API key, to link PRs to issues"]
@@ -38,8 +38,16 @@ message = "These pull requests ask for my review. Record them in state/reviews.m
 # Off until it is set up (AGENTS.md, Setting up).
 enabled = false
 
+[[routines]]
+name = "Sync review skill upstream"
+cron = "0 10 * * 1"
+command = "uv run tools/skill_upstream.py"
+message = "mattpocock/skills changed its code-review skill. Update and merge it into review-axes as AGENTS.md says."
+# Off by default; enable in settings.toml if you want weekly upstream sync checks.
+enabled = false
+
 # The card in Simplified Chinese; a key left out shows the English above.
 [translations."zh-Hans"]
 description = "处理 GitHub 上等你 review 的 PR：记录、经你同意后审查，批准后才发布。"
-capabilities = ["每 30 分钟查找请你或你团队 review、以及仍需 review 的 PR", "经你同意后用子 agent 只读审查代码", "审查意见经你批准后才发到 GitHub", "维护待审查队列"]
+capabilities = ["每 30 分钟查找请你或你团队 review、以及仍需 review 的 PR", "经你同意后用子 agent 只读审查代码（正确性、规范与需求三轴）", "审查意见经你批准后才发到 GitHub", "维护待审查队列"]
 examples = ["有哪些 PR 等我 review？", "审查 owner/repo#123", "跳过 #45"]

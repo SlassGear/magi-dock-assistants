@@ -1,0 +1,9 @@
+# Where upstream/code-review.md comes from. Written by tools/skill_upstream.py update;
+# do not edit the copy by hand (adapt in ../SKILL.md instead).
+repo = "mattpocock/skills"
+branch = "main"
+path = "skills/engineering/code-review/SKILL.md"
+license = "LICENSE"
+commit = "793bb190af8077b579b3d0e1b6dcfc5f41c21f6f"
+sha256 = "034f9ad06a221478f76139f907727782a4f30514142838136761c7b5446bb06d"
+updated = "2026-12-07"
