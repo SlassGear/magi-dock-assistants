@@ -43,6 +43,7 @@ DTIME_MIN_H = 4
 DTIME_MAX_D = 15
 VIDEO_EXT = {".mp4", ".flv", ".mkv", ".mov", ".avi", ".wmv", ".webm", ".m4v", ".ts"}
 COVER_EXT = {".jpg", ".jpeg", ".png"}
+SUBTITLE_EXT = {".srt", ".vtt", ".ass", ".bcc", ".json"}
 BV_RE = re.compile(r"BV[0-9A-Za-z]{10}")
 
 
@@ -128,9 +129,22 @@ def validate(d: dict, base: Path, now: float | None = None) -> list[str]:
                 errs.append(f"4:3 封面文件不存在：{p}")
             elif p.suffix.lower() not in COVER_EXT:
                 errs.append(f"4:3 封面应为 jpg 或 png：{p.name}")
-    for key in ("partition", "collection"):
+    for key in ("partition", "collection", "subtitle_lan"):
         if key in d and d[key] not in (None, "") and not isinstance(d[key], str):
             errs.append(f"{key} 应为字符串")
+    for key in ("subtitle_sign", "subtitle_keep_punct"):
+        if key in d and not isinstance(d[key], bool):
+            errs.append(f"{key} 只能是 true 或 false")
+    sub = d.get("subtitle")
+    if sub not in (None, ""):
+        if not isinstance(sub, str):
+            errs.append("subtitle 应为字幕文件路径字符串")
+        else:
+            p = resolve(sub, base)
+            if not p.is_file():
+                errs.append(f"字幕文件不存在：{p}")
+            elif p.suffix.lower() not in SUBTITLE_EXT:
+                errs.append(f"字幕应为 {', '.join(sorted(SUBTITLE_EXT))}：{p.name}")
     if "topic" in d and d["topic"] not in (None, ""):
         if not isinstance(d["topic"], str):
             errs.append("topic 应为字符串")

@@ -84,6 +84,16 @@ class TestValidate(Base):
         self.assertTrue(any("4:3 封面应为 jpg" in e for e in bu.validate(self.draft(cover43="v.mp4"), self.dir, NOW)))
         self.assertTrue(any("draft_id" in e for e in bu.validate(self.draft(draft_id=-5), self.dir, NOW)))
 
+    def test_subtitle_fields(self):
+        (self.dir / "sub.srt").write_text("1\n00:00:01,000 --> 00:00:02,000\n你好\n", encoding="utf-8")
+        ok = self.draft(subtitle="sub.srt", subtitle_lan="zh", subtitle_sign=True, subtitle_keep_punct=False)
+        self.assertEqual(bu.validate(ok, self.dir, NOW), [])
+        errs = "\n".join(bu.validate(self.draft(subtitle="missing.srt", subtitle_lan=1, subtitle_sign="yes"), self.dir, NOW))
+        self.assertIn("字幕文件不存在", errs)
+        self.assertIn("subtitle_lan 应为字符串", errs)
+        self.assertIn("subtitle_sign 只能是 true 或 false", errs)
+        self.assertTrue(any("字幕应为" in e for e in bu.validate(self.draft(subtitle="v.mp4"), self.dir, NOW)))
+
 
 class TestCommand(Base):
     def test_build(self):

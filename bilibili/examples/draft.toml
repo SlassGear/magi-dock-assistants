@@ -31,6 +31,9 @@ source = ""
 # name ("加入合集") for bili_draft.py save.
 # topic = ""
 # collection = ""
+# Optional: when joining a collection, suppress the follower feed push (requires
+# collection and an empty dynamic).
+# no_disturbance = false
 # Up to 10; no commas inside a tag.
 tags = ["Godot", "Godot4", "游戏开发", "独立游戏", "GDScript", "平台跳跃", "教程", "零基础"]
 # Ask the user every time; default false. bili_draft.py save ticks
@@ -39,6 +42,14 @@ tags = ["Godot", "Godot4", "游戏开发", "独立游戏", "GDScript", "平台�
 ai_declaration = false
 # Optional scheduled publishing, local time, 4 hours to 15 days ahead.
 dtime = ""
+# Optional closed-caption subtitle file (.srt/.vtt/.ass/.bcc/.json) uploaded
+# automatically right after `bili_draft.py publish` (or separately via
+# `tools/bili_subtitle.py upload`). Defaults: subtitle_lan = "zh",
+# subtitle_sign = true, subtitle_keep_punct = false (strips sentence punctuation).
+# subtitle = "/home/user/Videos/godot-platformer-p1.srt"
+# subtitle_lan = "zh"
+# subtitle_sign = true
+# subtitle_keep_punct = false
 # Optional: a bilibili activity to take part in (its mission_id), 0 for none.
 # Find it on the activity page or via x/activity/subject/info; it ends on a date.
 mission_id = 0

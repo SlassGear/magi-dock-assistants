@@ -35,6 +35,7 @@ from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import bili_subtitle  # noqa: E402
 import bili_upload  # noqa: E402
 from bili_common import RAW, UA, BiliError, Client, cookie_path, load_config, read_cookies  # noqa: E402
 
@@ -141,11 +142,29 @@ def check_draft_spec(d: dict, base: Path, *, force_new: bool = False, now: float
     stmt_text, stmt_id = statement_choice(d)
     topic, extra_tags = plan_tags_and_topic(list(d.get("tags") or []), str(d.get("topic") or ""))
     collection = str(d.get("collection") or "").strip()
+    raw_nd = d.get("no_disturbance", False)
+    if not isinstance(raw_nd, bool):
+        raise BiliError("no_disturbance 只能是 true 或 false")
+    if raw_nd and not collection:
+        raise BiliError("no_disturbance = true（此稿件不生成更新推送）需同时填写 collection（加入合集）")
+    if raw_nd and str(d.get("dynamic") or "").strip():
+        raise BiliError("no_disturbance = true 时不能同时填写 dynamic（空间动态文案）")
     raw_id = d.get("draft_id")
     draft_id = None if force_new or raw_id in (None, 0) else int(raw_id)
+    raw_dtime = str(d.get("dtime") or "").strip()
+    dtime_ts = int(bili_upload.parse_dtime(raw_dtime)) if raw_dtime else None
+    subtitle = bili_upload.resolve(d["subtitle"], base) if str(d.get("subtitle") or "").strip() else None
+    subtitle_lan = str(d.get("subtitle_lan") or "zh").strip() or "zh"
+    subtitle_sign = bool(d.get("subtitle_sign", True))
+    subtitle_keep_punct = bool(d.get("subtitle_keep_punct", False))
+    subtitle_cues = 0
+    if subtitle is not None:
+        cues = bili_subtitle.parse_subtitle_file(subtitle)
+        sub_errs, _ = bili_subtitle.validate_cues(cues, remove_punct=not subtitle_keep_punct)
+        if sub_errs:
+            raise BiliError("外挂字幕校验不通过：" + "；".join(sub_errs))
+        subtitle_cues = len(cues)
     notes = []
-    if str(d.get("dtime") or "").strip():
-        notes.append("定时发布（dtime）需在草稿发布前于创作中心手动开启")
     if d.get("mission_id"):
         notes.append("活动 mission_id 未自动选择，建议通过 topic 挂载话题")
     if str(d.get("dynamic") or "").strip():
@@ -169,13 +188,21 @@ def check_draft_spec(d: dict, base: Path, *, force_new: bool = False, now: float
         "extra_tags": extra_tags,
         "all_tags": all_tags,
         "collection": collection,
+        "no_disturbance": raw_nd,
+        "dtime": raw_dtime,
+        "dtime_ts": dtime_ts,
+        "subtitle": subtitle,
+        "subtitle_lan": subtitle_lan,
+        "subtitle_sign": subtitle_sign,
+        "subtitle_keep_punct": subtitle_keep_punct,
+        "subtitle_cues": subtitle_cues,
         "desc": str(d.get("desc", "")).strip("\n"),
         "draft_id": draft_id,
         "notes": notes,
     }
 
 
-def verify_saved_payload(spec: dict, payload: dict) -> list[str]:
+def verify_saved_payload(spec: dict, payload: dict, *, for_publish: bool = False) -> list[str]:
     """Compare captured POST /x/vupre/web/draft/{add,update} JSON against spec."""
     if not isinstance(payload, dict) or not payload:
         return ["未截获到有效的草稿提交请求体"]
@@ -210,6 +237,20 @@ def verify_saved_payload(spec: dict, payload: dict) -> list[str]:
         issues.append("缺少标签：" + ", ".join(missing))
     if spec["desc"] and not str(payload.get("desc") or "").strip():
         issues.append("简介（desc）为空")
+    if spec.get("no_disturbance"):
+        got_nd = payload.get("no_disturbance")
+        if got_nd != 1:
+            issues.append(f"未关闭更新推送/动态（no_disturbance 实为 {got_nd!r}，应为 1）")
+        if str(payload.get("dynamic") or "").strip():
+            issues.append("已开启不生成更新推送但 dynamic 非空")
+    if for_publish:
+        want_dt = spec.get("dtime_ts")
+        got_dt = payload.get("dtime")
+        if want_dt:
+            if got_dt != want_dt:
+                issues.append(f"定时发布时间戳不一致（实为 {got_dt!r}，应为 {want_dt} / {spec.get('dtime')}）")
+        elif got_dt:
+            issues.append(f"草稿未设定时发布，但请求包含 dtime={got_dt!r}")
     return issues
 
 
@@ -365,7 +406,15 @@ def _fill_description(page, desc: str) -> None:
     page.wait_for_timeout(300)
 
 
-def _select_collection(page, collection: str) -> None:
+def _select_collection(page, collection: str, *, no_disturbance: bool = False) -> None:
+    if any(collection in t for t in page.locator(".video-season .season-enter-text").all_inner_texts()):
+        if no_disturbance:
+            _enable_no_disturbance(page)
+        return
+    clr = page.locator(".video-season").get_by_text("清除", exact=True).locator("visible=true")
+    if clr.count() > 0:
+        clr.first.click(force=True)
+        page.wait_for_timeout(400)
     trigger = page.locator(".video-season .season-enter").locator("visible=true").first
     trigger.scroll_into_view_if_needed()
     trigger.click(force=True)
@@ -378,10 +427,97 @@ def _select_collection(page, collection: str) -> None:
             page.wait_for_timeout(200)
             opts.nth(i).click()
             page.wait_for_timeout(600)
-            if collection not in page.locator(".video-season .season-enter-text").inner_text():
+            # the page can render more than one season-enter-text (one still reads 请选择合集)
+            if not any(collection in t for t in page.locator(".video-season .season-enter-text").all_inner_texts()):
                 raise BiliError(f"合集未选中「{collection}」")
+            if no_disturbance:
+                _enable_no_disturbance(page)
             return
     raise BiliError(f"创作中心合集里找不到「{collection}」（已有：{', '.join(available) or '无'}）")
+
+
+def _enable_no_disturbance(page) -> None:
+    label = page.locator(".video-season-checkbox-item label").filter(has_text="此稿件不生成更新推送").first
+    if label.count() == 0:
+        raise BiliError("找不到「此稿件不生成更新推送」复选框")
+    label.scroll_into_view_if_needed()
+    inp = label.locator('input[type="checkbox"]').first
+    if inp.is_disabled():
+        raise BiliError("「此稿件不生成更新推送」处于禁用状态，无法关闭更新推送")
+    if not inp.is_checked():
+        label.click()
+        page.wait_for_timeout(500)
+    if not inp.is_checked():
+        raise BiliError("点击「此稿件不生成更新推送」后未生效")
+
+
+def _set_dtime(page, dtime_str: str) -> None:
+    dt = datetime.strptime(dtime_str.strip(), "%Y-%m-%d %H:%M")
+    target_ym = f"{dt.year}年{dt.month}月"
+    target_date = dt.strftime("%Y-%m-%d")
+    target_day = str(dt.day)
+    target_hour = f"{dt.hour:02d}"
+    target_min = f"{dt.minute:02d}"
+    target_time = dt.strftime("%H:%M")
+
+    sw = page.locator(".time-container .switch-container").first
+    sw.scroll_into_view_if_needed()
+    if "switch-container-active" not in (sw.get_attribute("class") or ""):
+        sw.click()
+        page.wait_for_timeout(600)
+    if "switch-container-active" not in (sw.get_attribute("class") or ""):
+        raise BiliError("点击「定时发布」开关后未启用")
+
+    tz_inp = page.locator(".date-picker-timezone-wrp input.bcc-select-input-inner").first
+    tz_val = tz_inp.input_value() if tz_inp.count() > 0 else ""
+    if "UTC+08:00" not in tz_val:
+        raise BiliError(f"定时发布时区不是 UTC+08:00（当前为 {tz_val!r}），已中止以防误定时")
+
+    page.locator(".date-picker-date").first.click()
+    page.wait_for_timeout(400)
+    for _ in range(2):
+        nav_title = page.locator(".date-picker-container .date-picker-nav-title").first.inner_text().strip()
+        if nav_title == target_ym:
+            break
+        page.locator(".date-picker-container .next-btn-day").first.click()
+        page.wait_for_timeout(300)
+    nav_title = page.locator(".date-picker-container .date-picker-nav-title").first.inner_text().strip()
+    if nav_title != target_ym:
+        raise BiliError(f"定时发布日历未切到「{target_ym}」（当前为「{nav_title}」）")
+
+    day_items = page.locator(".date-picker-container .date-wrp .date-picker-body-item:not(.date-item-disabled)")
+    picked_day = False
+    for i in range(day_items.count()):
+        if day_items.nth(i).inner_text().strip() == target_day:
+            day_items.nth(i).click()
+            picked_day = True
+            break
+    if not picked_day:
+        raise BiliError(f"定时发布日历里找不到可选日期「{target_date}」")
+    page.wait_for_timeout(400)
+
+    page.locator(".date-picker-timer").first.click()
+    page.wait_for_timeout(400)
+    cols = page.locator(".time-picker-container .time-picker-panel-select-wrp")
+    for idx, val, label in ((0, target_hour, "小时"), (1, target_min, "分钟")):
+        items = cols.nth(idx).locator(".time-picker-panel-select-item:not(.time-select-disabled)")
+        picked = False
+        for i in range(items.count()):
+            if items.nth(i).inner_text().strip() == val:
+                items.nth(i).scroll_into_view_if_needed()
+                items.nth(i).click()
+                picked = True
+                page.wait_for_timeout(250)
+                break
+        if not picked:
+            raise BiliError(f"定时发布时间选择器里找不到可选{label}「{val}」（目标 {dtime_str}）")
+
+    page.locator(".time-container h3").first.click(force=True)
+    page.wait_for_timeout(400)
+    got_date = page.locator(".date-picker-date .date-show").first.inner_text().strip()
+    got_time = page.locator(".date-picker-timer .date-show").first.inner_text().strip()
+    if got_date != target_date or got_time != target_time:
+        raise BiliError(f"定时发布界面显示不符（实为 {got_date} {got_time}，应为 {target_date} {target_time}）")
 
 
 def _wait_upload_complete(page, timeout_s: int) -> None:
@@ -431,7 +567,7 @@ def _upload_covers(page, cover: Path, cover43: Path | None, cover_uploads: list[
 
 
 def save_via_browser(spec: dict, cookies: dict[str, str], evidence: Path, timeout_s: int = 240,
-                     publish: bool = False) -> dict:
+                     publish: bool = False, keep_covers: bool = False) -> dict:
     """Open creator centre in headless Chrome, fill fields, click 存草稿 (or 立即投稿 when publish)."""
     try:
         from playwright.sync_api import sync_playwright
@@ -465,7 +601,7 @@ def save_via_browser(spec: dict, cookies: dict[str, str], evidence: Path, timeou
                         body = json.loads(route.request.post_data or "{}")
                     except ValueError:
                         body = {}
-                    issues = verify_saved_payload(spec, body)
+                    issues = verify_saved_payload(spec, body, for_publish=True)
                     if issues:
                         publish_issues.extend(issues)
                         route.abort()
@@ -543,11 +679,13 @@ def save_via_browser(spec: dict, cookies: dict[str, str], evidence: Path, timeou
             _clear_and_set_tags_topic(page, spec["topic"], spec["extra_tags"])
             _fill_description(page, spec["desc"])
             if spec["collection"]:
-                _select_collection(page, spec["collection"])
+                _select_collection(page, spec["collection"], no_disturbance=spec.get("no_disturbance", False))
+            if publish and spec.get("dtime_ts"):
+                _set_dtime(page, spec["dtime"])
 
             _wait_upload_complete(page, timeout_s)
             page.wait_for_timeout(1000)
-            if spec["cover"] is not None:
+            if spec["cover"] is not None and not (keep_covers and spec["draft_id"]):
                 _upload_covers(page, spec["cover"], spec["cover43"], cover_uploads, evidence)
 
             page.evaluate('document.querySelectorAll("[class*=guide] [class*=close], [class*=tip-close]").forEach(e => e.click?.())')
@@ -565,7 +703,7 @@ def save_via_browser(spec: dict, cookies: dict[str, str], evidence: Path, timeou
                             or page.get_by_text("请完成安全验证").locator("visible=true").count() > 0):
                         raise BiliError("遇到验证码/风控拦截，已停止操作")
                     page.wait_for_timeout(500)
-                page.wait_for_timeout(2000)
+                page.wait_for_timeout(4000)
                 _save_evidence(page, evidence / "after-publish.png", full_page=True)
                 if publish_issues:
                     raise BiliError("投稿请求和草稿对不上，已拦下，未发布：" + "；".join(publish_issues))
@@ -573,6 +711,10 @@ def save_via_browser(spec: dict, cookies: dict[str, str], evidence: Path, timeou
                     raise BiliError("遇到 B 站风控（已停止，未重试）：" + risk_hits[0])
                 if not publish_posts:
                     raise BiliError("点了立即投稿但没有发出投稿请求（可能有弹窗），未发布；看 after-publish.png，可在创作中心手动点发布")
+                if publish_posts:
+                    (evidence / "publish-req.json").write_text(
+                        json.dumps(publish_posts[-1], ensure_ascii=False, indent=2), encoding="utf-8"
+                    )
                 return publish_posts[-1]
 
             draft_btn = page.get_by_text("存草稿", exact=True).locator("visible=true").first
@@ -598,6 +740,7 @@ def save_via_browser(spec: dict, cookies: dict[str, str], evidence: Path, timeou
     if not draft_posts:
         raise BiliError("未收到存草稿接口返回（请检查 before-draft.png / after-draft.png）")
     last = draft_posts[-1]
+    (evidence / "draft-req.json").write_text(json.dumps(last, ensure_ascii=False, indent=2), encoding="utf-8")
     if last["status"] != 200 or (isinstance(last["resp"], dict) and last["resp"].get("code", -1) != 0):
         raise BiliError(f"存草稿失败：HTTP {last['status']} {last['resp']}")
     return last
@@ -631,6 +774,11 @@ def cmd_show(path: Path, *, force_new: bool = False) -> str:
         f"话题：{spec['topic'] or '（无）'}",
         f"标签（{len(spec['all_tags'])}/10）：{', '.join(spec['all_tags'])}",
         f"合集：{spec['collection'] or '（不选）'}",
+        f"定时发布：{spec['dtime']}（Unix {spec['dtime_ts']}）" if spec.get("dtime_ts") else "定时发布：（立即发布）",
+        f"更新推送：{'此稿件不生成更新推送（no_disturbance=1）' if spec.get('no_disturbance') else '默认推送'}",
+        (f"外挂字幕：{spec['subtitle']}（{spec['subtitle_cues']} 条，语言 {spec['subtitle_lan']}，"
+         f"署名 {'是' if spec['subtitle_sign'] else '否'}，去标点 {'否' if spec['subtitle_keep_punct'] else '是'}）"
+         if spec.get("subtitle") else "外挂字幕：（无）"),
         f"简介：{len(spec['desc'])}/2000 字",
     ]
     if spec["notes"]:
@@ -664,7 +812,8 @@ def cmd_save(
         f"草稿地址：{edit_url}",
         f"分区：{spec['partition']}；创作声明：{spec['statement_text']}；标签 {len(spec['all_tags'])}/10"
         + (f"；话题：{spec['topic']}" if spec["topic"] else "")
-        + (f"；合集：{spec['collection']}" if spec["collection"] else ""),
+        + (f"；合集：{spec['collection']}" if spec["collection"] else "")
+        + ("；不生成更新推送（no_disturbance=1）" if spec.get("no_disturbance") else ""),
         f"留证截图：{ev}",
     ]
     if issues:
@@ -673,21 +822,45 @@ def cmd_save(
 
 
 def cmd_publish(path: Path, client: Client, *, evidence: Path | None = None, timeout_s: int = 240,
-                runner=save_via_browser, now=datetime.now) -> str:
+                keep_covers: bool = False, runner=save_via_browser, subtitle_uploader=None, now=datetime.now) -> str:
     """Publish a draft already saved in the creator centre (draft_id required)."""
     d = bili_upload.load_draft(path)
     if not d.get("draft_id"):
         raise BiliError("这份草稿还没存进创作中心（没有 draft_id）：先 save，核对无误再 publish")
     spec = check_draft_spec(d, path.parent)
     ev = evidence or (DRAFT_EVIDENCE_DIR / path.stem)
-    res = runner(spec, client.cookies, ev, timeout_s=timeout_s, publish=True)
+    kw = {"keep_covers": True} if keep_covers else {}
+    res = runner(spec, client.cookies, ev, timeout_s=timeout_s, publish=True, **kw)
     resp = res.get("resp") if isinstance(res.get("resp"), dict) else {}
     if res.get("status") != 200 or resp.get("code", -1) != 0:
         raise BiliError(f"投稿失败：HTTP {res.get('status')} {json.dumps(resp, ensure_ascii=False)[:200]}")
     bvid = str((resp.get("data") or {}).get("bvid") or "")
     bili_upload.mark_submitted(path, bvid, now().strftime("%Y-%m-%d %H:%M"))
     link = f"https://www.bilibili.com/video/{bvid}" if bvid else "（没拿到 BV 号：到创作中心稿件管理查看）"
-    return "\n".join([f"已投稿：{spec['title']}", f"视频：{link}（审核中）", f"留证截图：{ev}"])
+    lines = [f"已投稿：{spec['title']}", f"视频：{link}（审核中）", f"留证截图：{ev}"]
+    if spec.get("subtitle"):
+        if not bvid:
+            lines.append(f"外挂字幕未自动上传（未拿到 BV 号），请手动补传：uv run tools/bili_subtitle.py upload <BV> {spec['subtitle']}")
+        else:
+            uploader = subtitle_uploader or bili_subtitle.upload_subtitle
+            try:
+                sres = uploader(
+                    client,
+                    bvid,
+                    spec["subtitle"],
+                    lan=spec["subtitle_lan"],
+                    sign=spec["subtitle_sign"],
+                    remove_punct=not spec["subtitle_keep_punct"],
+                )
+                lines.append(bili_subtitle.format_upload_result(sres))
+            except BiliError as e:
+                retry = f"uv run tools/bili_subtitle.py upload {bvid} {spec['subtitle']} --lan {spec['subtitle_lan']}"
+                if not spec["subtitle_sign"]:
+                    retry += " --no-sign"
+                if spec["subtitle_keep_punct"]:
+                    retry += " --keep-punct"
+                lines.append(f"**外挂字幕自动上传失败**（视频已投稿成功，请稍后补传）：{e}\n补传命令：{retry}")
+    return "\n".join(lines)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -706,6 +879,7 @@ def main(argv: list[str] | None = None) -> int:
     pb.add_argument("draft", type=Path)
     pb.add_argument("--evidence", type=Path, help="folder for screenshots (default: raw/drafts/<stem>)")
     pb.add_argument("--timeout", type=int, default=240, help="page wait timeout seconds (default 240)")
+    pb.add_argument("--keep-covers", action="store_true", help="keep covers already saved in draft (still verified on submit)")
     args = ap.parse_args(argv)
     try:
         if args.action == "show":
@@ -715,7 +889,8 @@ def main(argv: list[str] | None = None) -> int:
         if args.action == "list":
             print(cmd_list(client))
         elif args.action == "publish":
-            print(cmd_publish(args.draft, client, evidence=args.evidence, timeout_s=args.timeout))
+            print(cmd_publish(args.draft, client, evidence=args.evidence, timeout_s=args.timeout,
+                              keep_covers=args.keep_covers))
         else:
             print(cmd_save(args.draft, client, force_new=args.new, evidence=args.evidence, timeout_s=args.timeout))
     except BiliError as e:

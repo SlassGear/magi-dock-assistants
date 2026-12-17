@@ -130,6 +130,16 @@ class TestSpecAndCommands(unittest.TestCase):
         multi = {"title": "t", "files": ["v.mp4", "v2.mp4"], "tid": 17, "tags": ["a"], "desc": "d"}
         with self.assertRaisesRegex(bd.BiliError, "单 P"):
             bd.check_draft_spec(multi, self.dir)
+        # no_disturbance requires collection and empty dynamic
+        nd_no_col = {"title": "t", "files": ["v.mp4"], "tid": 17, "tags": ["a"], "desc": "d", "no_disturbance": True}
+        with self.assertRaisesRegex(bd.BiliError, "collection"):
+            bd.check_draft_spec(nd_no_col, self.dir)
+        nd_with_dyn = {
+            "title": "t", "files": ["v.mp4"], "tid": 17, "tags": ["a"], "desc": "d",
+            "collection": "合集A", "no_disturbance": True, "dynamic": "发一条",
+        }
+        with self.assertRaisesRegex(bd.BiliError, "dynamic"):
+            bd.check_draft_spec(nd_with_dyn, self.dir)
 
     def test_verify_saved_payload(self):
         spec = bd.check_draft_spec(tomllib.loads(self.toml.read_text(encoding="utf-8")), self.dir)
@@ -143,6 +153,7 @@ class TestSpecAndCommands(unittest.TestCase):
             "topic_id": 1092508,
             "tag": "独立游戏开发,游戏开发,像素画",
             "desc": "首行简评\n展开简介",
+            "season_id": 9375013,
         }
         self.assertEqual(bd.verify_saved_payload(spec, good), [])
         bad = dict(good, cover43="//example.com/16.jpg", human_type2=1011, topic_id=0)
@@ -150,6 +161,22 @@ class TestSpecAndCommands(unittest.TestCase):
         self.assertIn("独立双封面", issues)
         self.assertIn("分区 ID", issues)
         self.assertIn("话题", issues)
+        # no_disturbance payload check
+        spec_nd = dict(spec, no_disturbance=True)
+        self.assertEqual(bd.verify_saved_payload(spec_nd, dict(good, no_disturbance=1, dynamic="")), [])
+        issues_nd = "\n".join(bd.verify_saved_payload(spec_nd, dict(good, no_disturbance=0, dynamic="hello")))
+        self.assertIn("no_disturbance", issues_nd)
+        self.assertIn("dynamic 非空", issues_nd)
+        # dtime payload check on publish
+        self.assertEqual(bd.verify_saved_payload(spec, dict(good, dtime=spec["dtime_ts"]), for_publish=True), [])
+        issues_dt_missing = "\n".join(bd.verify_saved_payload(spec, good, for_publish=True))
+        self.assertIn("定时发布时间戳不一致", issues_dt_missing)
+        issues_dt_wrong = "\n".join(bd.verify_saved_payload(spec, dict(good, dtime=spec["dtime_ts"] + 60), for_publish=True))
+        self.assertIn("定时发布时间戳不一致", issues_dt_wrong)
+        spec_now = dict(spec, dtime="", dtime_ts=None)
+        self.assertEqual(bd.verify_saved_payload(spec_now, good, for_publish=True), [])
+        issues_dt_unexpected = "\n".join(bd.verify_saved_payload(spec_now, dict(good, dtime=1797564600), for_publish=True))
+        self.assertIn("未设定时发布", issues_dt_unexpected)
 
     def test_cmd_list(self):
         self.assertEqual(bd.cmd_list(FakeClient([])), "草稿箱为空")
@@ -174,6 +201,7 @@ class TestSpecAndCommands(unittest.TestCase):
                     "topic_id": 1092508,
                     "tag": "独立游戏开发,游戏开发,像素画",
                     "desc": spec["desc"],
+                    "season_id": 9375013,
                 },
             }
 
@@ -224,6 +252,51 @@ class TestSpecAndCommands(unittest.TestCase):
         with self.assertRaisesRegex(bd.BiliError, "投稿失败"):
             bd.cmd_publish(self.toml, FakeClient([]), evidence=self.dir / "ev", runner=failing)
         self.assertNotIn("submitted", self.toml.read_text(encoding="utf-8"))
+
+    def test_subtitle_show_and_publish_integration(self):
+        sub = self.dir / "ep.srt"
+        sub.write_text("1\n00:00:01,000 --> 00:00:03,000\n测试字幕\n", encoding="utf-8")
+        self.toml.write_text(
+            self.toml.read_text(encoding="utf-8") + 'subtitle = "ep.srt"\nsubtitle_lan = "zh"\n',
+            encoding="utf-8",
+        )
+        out_show = bd.cmd_show(self.toml)
+        self.assertIn("外挂字幕：", out_show)
+        self.assertIn("1 条，语言 zh，署名 是，去标点 是", out_show)
+
+        bd.mark_draft_saved(self.toml, 888, "2026-12-18 02:10")
+        sub_calls = []
+
+        def ok_runner(spec, cookies, evidence, timeout_s=240, publish=False):
+            return {"url": "/x/vu/web/add/v3", "status": 200, "resp": {"code": 0, "data": {"aid": 1, "bvid": "BV1xx411c7mD"}}}
+
+        def ok_sub(client, bvid, path, **kw):
+            sub_calls.append((bvid, path.name, kw))
+            return {
+                "bvid": bvid, "part": 1, "lan": kw["lan"], "sign": kw["sign"], "submit": True,
+                "cue_count": 1, "warnings": [], "evidence": self.dir / "ev.json",
+                "readback": {"id": "777", "lan": "zh", "lan_doc": "中文", "status": 5, "status_desc": "已发布", "mtime": "2026-12-18"},
+            }
+
+        out_pub = bd.cmd_publish(self.toml, FakeClient([]), evidence=self.dir / "ev", runner=ok_runner,
+                                 subtitle_uploader=ok_sub, now=lambda: datetime(2026, 12, 18, 2, 15))
+        self.assertEqual(sub_calls, [("BV1xx411c7mD", "ep.srt", {"lan": "zh", "sign": True, "remove_punct": True})])
+        self.assertIn("已提交外挂字幕：BV1xx411c7mD", out_pub)
+
+        # Subtitle failure must not undo video submission
+        toml2 = self.dir / "d2.toml"
+        toml2.write_text(self.toml.read_text(encoding="utf-8").replace('status = "submitted"\n', ""), encoding="utf-8")
+        bd.mark_draft_saved(toml2, 889, "2026-12-18 02:16")
+
+        def fail_sub(client, bvid, path, **kw):
+            raise bd.BiliError("转码尚未就绪")
+
+        out_fail = bd.cmd_publish(toml2, FakeClient([]), evidence=self.dir / "ev2", runner=ok_runner,
+                                  subtitle_uploader=fail_sub, now=lambda: datetime(2026, 12, 18, 2, 17))
+        self.assertIn("已投稿：", out_fail)
+        self.assertIn("外挂字幕自动上传失败", out_fail)
+        self.assertIn("bili_subtitle.py upload BV1xx411c7mD", out_fail)
+        self.assertEqual(tomllib.loads(toml2.read_text(encoding="utf-8"))["status"], "submitted")
 
 
 if __name__ == "__main__":

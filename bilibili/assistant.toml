@@ -16,7 +16,8 @@ memory = "state"
 # changes.
 description = "Bilibili channel helper: uploads, packaging, a daily operations report, comment management, topic brainstorming and video editing"
 capabilities = [
-  "Drafts the title, description, tags and partition, then saves to the creator centre draft box (AI declaration, dual covers, topic, collection) or submits with biliup once you approve",
+  "Drafts title, description, tags and partition, saves to the draft box (AI declaration, dual covers, topic, collection), publishes or schedules, or submits via biliup once approved",
+  "Checks and uploads closed-caption subtitles (.srt/.vtt/.ass/.bcc) via bili_subtitle.py or right after publishing a draft, after your approval",
   "Diagnoses packaging against bilibili's tag and title rules to raise cover click-through",
   "Writes an operations report every day at 10:00: follower growth, daily video gains, changes worth noting",
   "Sorts new comments every day at 12:00 and drafts replies in your voice; sends them together once you confirm each",
@@ -99,7 +100,8 @@ message = "有评论要处理（见下）。按 .agents/skills/comment-replies/S
 name = "BILIBILI 运营助手"
 description = "B 站运营助手：投稿、包装优化、每日运营报告、评论互动管理、选题头脑风暴、视频剪辑"
 capabilities = [
-  "起草标题、简介、标签和分区，你批准后默认保存到创作中心草稿箱（支持勾选 AI 声明、16:9/4:3 双封面、话题、合集），也可用 biliup 直接投稿",
+  "起草标题、简介、标签和分区，经你批准后存创作中心草稿箱（支持 AI 声明、双封面、话题、合集、不打扰推送），支持直接或定时发布，也可通过 biliup 投稿",
+  "校验并上传外挂字幕（.srt/.vtt/.ass/.bcc），可随草稿发布自动上传或单独上传，均先征得你的批准",
   "按 B 站的标签和标题规则诊断包装，提高封面点击率",
   "每天 10:00 生成运营报告：粉丝增长、视频日增量、值得关注的变化",
   "每天 12:00 整理新评论，用你的口吻草拟回复，你逐条确认后统一发送",
