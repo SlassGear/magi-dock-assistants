@@ -25,7 +25,7 @@ Each works with Claude Code and Codex: one procedure (`AGENTS.md`) and one set o
 
 ## Quick start
 
-**Requirements:** [SG-00 Magi Dock](https://github.com/SlassGear/magi-dock) v0.7.92 or later with its assistants set up, the [Claude Code](https://docs.anthropic.com/en/docs/claude-code) and/or [Codex](https://github.com/openai/codex) CLI logged in, and [uv](https://docs.astral.sh/uv/) for the scripts.
+**Requirements:** [SG-00 Magi Dock](https://github.com/SlassGear/magi-dock) v0.8.0 or later with its assistants set up, the [Claude Code](https://docs.anthropic.com/en/docs/claude-code) and/or [Codex](https://github.com/openai/codex) CLI logged in, and [uv](https://docs.astral.sh/uv/) for the scripts.
 
 1. In Magi Dock, open **Settings → Assistants → Add from a catalog** and click **Browse**. This catalog is the default.
 2. Pick an assistant, choose its folder name and agent, and click **Install**.
