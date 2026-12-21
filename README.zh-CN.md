@@ -1,9 +1,9 @@
-# Agent Workbench 助手目录
+# Magi Dock 助手目录
 
-给 [Agent Workbench](https://github.com/winkidney/agent-workbench) 用的现成助手：邮件、代码审查、日程、版本追踪、站点巡检、B 站运营，以及夸克网盘。一键安装，第一次用时它会一步步问你需要什么。
+给 [SG-00 Magi Dock](https://github.com/SlassGear/magi-dock)（[SlassGear](https://slassgear.com) 系列，原 **Agent Workbench**）用的现成助手：邮件、代码审查、日程、版本追踪、站点巡检、B 站运营，以及夸克网盘。一键安装，第一次用时它会一步步问你需要什么。
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Agent Workbench](https://img.shields.io/badge/for-Agent%20Workbench-2f6f4f)](https://github.com/winkidney/agent-workbench)
+[![Magi Dock](https://img.shields.io/badge/for-SG--00%20Magi%20Dock-f59e0b)](https://github.com/SlassGear/magi-dock)
 
 [English](README.md)
 
@@ -25,17 +25,17 @@
 
 ## 快速开始
 
-**前提：** 已安装 [Agent Workbench](https://github.com/winkidney/agent-workbench) v0.7.59 或更新版本并设置好助手；[Claude Code](https://docs.anthropic.com/en/docs/claude-code) 或 [Codex](https://github.com/openai/codex) 至少一个已登录；脚本需要 [uv](https://docs.astral.sh/uv/)。
+**前提：** 已安装 [SG-00 Magi Dock](https://github.com/SlassGear/magi-dock)（或 Agent Workbench v0.7.59 及以上版本）并设置好助手；[Claude Code](https://docs.anthropic.com/en/docs/claude-code) 或 [Codex](https://github.com/openai/codex) 至少一个已登录；脚本需要 [uv](https://docs.astral.sh/uv/)。
 
-1. 在 Agent Workbench 打开 **Settings → Assistants → Add from a catalog**，点 **Browse**。这个目录是默认的。
+1. 在 Magi Dock 打开 **Settings → Assistants → Add from a catalog**，点 **Browse**。这个目录是默认的。
 2. 挑一个助手，选好文件夹名和 agent，点 **Install**。
 3. 在侧栏点开它，按 **Set up**：它会一步步问你需要什么（邮箱、要关注的仓库、日历……）。
 
-也可以直接跟 Moss 说"帮我装邮件助手"。在终端里（workbench 运行时）：
+也可以直接跟 Moss 说"帮我装邮件助手"。在终端里（Magi Dock 运行时）：
 
 ```sh
-agent-workbench assistant catalog
-agent-workbench assistant install mail --agent codex
+magi-dock assistant catalog
+magi-dock assistant install mail --agent codex
 ```
 
 密码和令牌不经过对话：用 `uv run ~/assistants/shared/tools/secret.py set <名字>` 自己保存，只有你能读。
@@ -65,7 +65,7 @@ mail/
 
 卡片（`name`、`description`、`capabilities`、`examples`）用英文写；`assistant.toml` 末尾可选的 `[translations."zh-Hans"]` 表给出中文版本，缺的字段显示英文。
 
-已安装助手文件夹里的其他东西（`settings.toml`、`AGENTS.local.md`、`config.toml`、`state/`、`log.md`、`raw/`……）都是你的，不会来自这里。完整规则见 Agent Workbench 的 [ADR 0031](https://github.com/winkidney/agent-workbench/blob/main/docs/adr/0031-assistants-install-from-catalogs.md)。
+已安装助手文件夹里的其他东西（`settings.toml`、`AGENTS.local.md`、`config.toml`、`state/`、`log.md`、`raw/`……）都是你的，不会来自这里。完整规则见 Magi Dock 的 [architecture.md](https://github.com/SlassGear/magi-dock/blob/main/docs/architecture.md#catalogs)。
 
 ## 做你自己的目录
 

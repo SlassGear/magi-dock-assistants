@@ -1,9 +1,9 @@
-# Agent Workbench Assistants
+# Magi Dock Assistants
 
-Ready-made assistants for [Agent Workbench](https://github.com/winkidney/agent-workbench): mail, code review, calendar, release and site watching, a Bilibili channel helper, and Quark Drive. Install one in a click; it asks what it needs the first time you use it.
+Ready-made assistants for [SG-00 Magi Dock](https://github.com/SlassGear/magi-dock) (part of [SlassGear](https://slassgear.com), formerly **Agent Workbench**): mail, code review, calendar, release and site watching, a Bilibili channel helper, and Quark Drive. Install one in a click; it asks what it needs the first time you use it.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Agent Workbench](https://img.shields.io/badge/for-Agent%20Workbench-2f6f4f)](https://github.com/winkidney/agent-workbench)
+[![Magi Dock](https://img.shields.io/badge/for-SG--00%20Magi%20Dock-f59e0b)](https://github.com/SlassGear/magi-dock)
 
 [简体中文](README.zh-CN.md)
 
@@ -25,17 +25,17 @@ Each works with Claude Code and Codex: one procedure (`AGENTS.md`) and one set o
 
 ## Quick start
 
-**Requirements:** [Agent Workbench](https://github.com/winkidney/agent-workbench) v0.7.59 or later with its assistants set up, the [Claude Code](https://docs.anthropic.com/en/docs/claude-code) and/or [Codex](https://github.com/openai/codex) CLI logged in, and [uv](https://docs.astral.sh/uv/) for the scripts.
+**Requirements:** [SG-00 Magi Dock](https://github.com/SlassGear/magi-dock) (or Agent Workbench v0.7.59+) with its assistants set up, the [Claude Code](https://docs.anthropic.com/en/docs/claude-code) and/or [Codex](https://github.com/openai/codex) CLI logged in, and [uv](https://docs.astral.sh/uv/) for the scripts.
 
-1. In Agent Workbench, open **Settings → Assistants → Add from a catalog** and click **Browse**. This catalog is the default.
+1. In Magi Dock, open **Settings → Assistants → Add from a catalog** and click **Browse**. This catalog is the default.
 2. Pick an assistant, choose its folder name and agent, and click **Install**.
 3. Open it in the sidebar and click **Set up**. It asks for what it needs (a mailbox, the repositories to watch, a calendar…), one step at a time.
 
-Or ask Moss: *"install the mail assistant"*. From a terminal, with the workbench running:
+Or ask Moss: *"install the mail assistant"*. From a terminal, with Magi Dock running:
 
 ```sh
-agent-workbench assistant catalog
-agent-workbench assistant install mail --agent codex
+magi-dock assistant catalog
+magi-dock assistant install mail --agent codex
 ```
 
 Passwords and tokens never go through the conversation: you save them yourself with `uv run ~/assistants/shared/tools/secret.py set <name>`, readable by you only.
@@ -65,7 +65,7 @@ mail/
 
 The card (`name`, `description`, `capabilities`, `examples`) is written in English; an optional `[translations."zh-Hans"]` table at the end of `assistant.toml` gives it in another language.
 
-Everything else in an installed assistant's folder (`settings.toml`, `AGENTS.local.md`, `config.toml`, `state/`, `log.md`, `raw/`, …) is yours and never comes from here. The full rules are in Agent Workbench's [ADR 0031](https://github.com/winkidney/agent-workbench/blob/main/docs/adr/0031-assistants-install-from-catalogs.md).
+Everything else in an installed assistant's folder (`settings.toml`, `AGENTS.local.md`, `config.toml`, `state/`, `log.md`, `raw/`, …) is yours and never comes from here. The full catalog architecture is documented in Magi Dock's [architecture.md](https://github.com/SlassGear/magi-dock/blob/main/docs/architecture.md#catalogs).
 
 ## Make your own catalog
 

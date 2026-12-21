@@ -4,7 +4,7 @@
 
 Please report vulnerabilities privately through GitHub: **Security → Report a vulnerability** on this repository. Do not open a public issue. Include the assistant, what it did, and steps to reproduce. You should get a reply within a week.
 
-Issues in Agent Workbench itself belong in [its repository](https://github.com/winkidney/agent-workbench/security).
+Issues in Magi Dock itself belong in [its repository](https://github.com/SlassGear/magi-dock/security).
 
 ## What to expect from an assistant
 

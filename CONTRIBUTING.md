@@ -4,7 +4,7 @@ Thanks for helping. Fixes to an assistant, new assistants and clearer procedures
 
 ## Trying a change
 
-Install the assistant from your fork: add your fork's address under **Settings → Assistants → Catalogs…** in [Agent Workbench](https://github.com/winkidney/agent-workbench), then install from it into a folder of its own (for example `mail-dev`), and set it up with test accounts.
+Install the assistant from your fork: add your fork's address under **Settings → Assistants → Catalogs…** in [SG-00 Magi Dock](https://github.com/SlassGear/magi-dock), then install from it into a folder of its own (for example `mail-dev`), and set it up with test accounts.
 
 ## Tests
 
