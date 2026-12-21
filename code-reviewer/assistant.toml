@@ -42,7 +42,7 @@ enabled = false
 name = "Sync review skill upstream"
 cron = "0 10 * * 1"
 command = "uv run tools/skill_upstream.py"
-message = "mattpocock/skills changed its code-review skill. Update and merge it into review-axes as AGENTS.md says."
+message = "mattpocock/skills changed its code-review skill. Offer to sync it into the catalog's review-axes as AGENTS.md says."
 # Off by default; enable in settings.toml if you want weekly upstream sync checks.
 enabled = false
 
