@@ -1,5 +1,5 @@
-# Mail: settings Agent Workbench reads. After editing, run
-# `agent-workbench assistant reload` (or Reload assistants in Moss's menu).
+# Mail: settings Magi Dock reads. After editing, run
+# `magi-dock assistant reload` (or Reload assistants in Moss's menu).
 name = "Mail"
 # claude or codex
 agent = "claude"

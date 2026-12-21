@@ -10,12 +10,12 @@ Watches the user's sites: HTTP status, optionally a piece of text on the page, a
 
 ## Setting up
 
-When Agent Workbench sends `[Workbench: Set up]`, or the user asks:
+When Magi Dock sends `[Workbench: Set up]`, or the user asks:
 
 1. Ask which addresses to watch and, for each, whether it answers with a status other than 200, which text on the page shows it really works, and how many days before certificate expiry to warn (default 14).
 2. Add them as `[[sites]]` tables at the end of `config.toml` (keys: `url`, `expect`, `contains`, `tls_days`; the comments there explain them).
 3. Run the check once: `uv run tools/check.py --status`, and show the line for every site. Exit status 2 with a message means the config is wrong: fix it and run again. Clear up any site that is DOWN with the user before going on.
-4. Switch it on in `settings.toml` (`ready = true`, and `[routines."Check sites"]` with `enabled = true`; never in `assistant.toml`), run `"$AGENT_WORKBENCH_BIN" assistant reload`, and tell the user: checks run every 15 minutes and notify only on changes.
+4. Switch it on in `settings.toml` (`ready = true`, and `[routines."Check sites"]` with `enabled = true`; never in `assistant.toml`), run `"$MAGI_DOCK_BIN" assistant reload`, and tell the user: checks run every 15 minutes and notify only on changes.
 
 ## When the user asks
 
@@ -33,7 +33,7 @@ When Agent Workbench sends `[Workbench: Set up]`, or the user asks:
 
 ## Base capabilities
 
-1. **Scheduled tasks.** `"$AGENT_WORKBENCH_BIN" routine add --in 2h|--at "YYYY-MM-DD HH:MM"|--daily HH:MM [--days mon,fri]|--every 1d --message "…" [--to this|<assistant>]`; `routine list` shows them, `routine rm <id>` removes one. They send messages only (never run a command) and must be at least 15 minutes apart. Example: after a `CERT` notification, `routine add --at "2026-12-01 09:00" --message "Has the certificate of https://example.com/ been renewed? Run --status."`.
-2. **Shared LLM Wiki.** Read `../shared/wiki/index.md` and the pages it links to when context helps (for example which sites belong to which project, or who runs a server). To record something lasting, hand it to Moss: `"$AGENT_WORKBENCH_BIN" ask main "Remember: …"`. Never edit `../shared/wiki` directly.
+1. **Scheduled tasks.** `"$MAGI_DOCK_BIN" routine add --in 2h|--at "YYYY-MM-DD HH:MM"|--daily HH:MM [--days mon,fri]|--every 1d --message "…" [--to this|<assistant>]`; `routine list` shows them, `routine rm <id>` removes one. They send messages only (never run a command) and must be at least 15 minutes apart. Example: after a `CERT` notification, `routine add --at "2026-12-01 09:00" --message "Has the certificate of https://example.com/ been renewed? Run --status."`.
+2. **Shared LLM Wiki.** Read `../shared/wiki/index.md` and the pages it links to when context helps (for example which sites belong to which project, or who runs a server). To record something lasting, hand it to Moss: `"$MAGI_DOCK_BIN" ask main "Remember: …"`. Never edit `../shared/wiki` directly.
 
 Shared rules: ../AGENTS.md

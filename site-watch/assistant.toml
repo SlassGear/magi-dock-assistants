@@ -1,5 +1,5 @@
-# Site watch: settings Agent Workbench reads. After editing, run
-# `agent-workbench assistant reload` (or Reload assistants in Moss's menu).
+# Site watch: settings Magi Dock reads. After editing, run
+# `magi-dock assistant reload` (or Reload assistants in Moss's menu).
 name = "Site watch"
 agent = "claude"
 icon = "globe"

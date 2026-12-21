@@ -1,5 +1,5 @@
-# Release watch: settings Agent Workbench reads. After editing, run
-# `agent-workbench assistant reload` (or Reload assistants in Moss's menu).
+# Release watch: settings Magi Dock reads. After editing, run
+# `magi-dock assistant reload` (or Reload assistants in Moss's menu).
 name = "Release watch"
 agent = "claude"
 icon = "bell"

@@ -251,9 +251,9 @@ def build_ics(title: str, start: datetime | date, end: datetime | date, location
     from icalendar import Calendar
     from icalendar import Event as VEvent
 
-    uid = f"{uuid.uuid4()}@agent-workbench"
+    uid = f"{uuid.uuid4()}@magi-dock"
     cal = Calendar()
-    cal.add("prodid", "-//Agent Workbench//calendar assistant//EN")
+    cal.add("prodid", "-//Magi Dock//calendar assistant//EN")
     cal.add("version", "2.0")
     ev = VEvent()
     ev.add("uid", uid)

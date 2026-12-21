@@ -1,5 +1,5 @@
-# Code Reviewer: settings Agent Workbench reads. After editing, run
-# `agent-workbench assistant reload` (or Reload assistants in Moss's menu).
+# Code Reviewer: settings Magi Dock reads. After editing, run
+# `magi-dock assistant reload` (or Reload assistants in Moss's menu).
 name = "Code Reviewer"
 agent = "claude"
 icon = "review"

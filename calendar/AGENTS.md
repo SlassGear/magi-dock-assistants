@@ -18,7 +18,7 @@ The script cannot move or delete events: with the connector use its tools (after
 
 ## Setting up
 
-When Agent Workbench sends `[Workbench: Set up]`, or the user asks:
+When Magi Dock sends `[Workbench: Set up]`, or the user asks:
 
 1. Ask which calendar they use, and set `backend` and its settings in `config.toml`:
    - **Google Calendar.** If this session has Google Calendar connector tools (Claude), offer them: set `backend = "connector"`; the routine for it is "Today's agenda (connector)" (its message asks you to read the calendar) instead of "Today's agenda", and "Starting soon" stays off, since the connector works only in a session. Otherwise `backend = "google"` (`google_calendar = "primary"`, or a calendar ID from Google Calendar → Settings → Integrate calendar). The user, step by step:
@@ -28,7 +28,7 @@ When Agent Workbench sends `[Workbench: Set up]`, or the user asks:
    - **iCloud, Fastmail, Nextcloud, or the system calendar's account** (KDE, GNOME and macOS calendars sync with one of these): `backend = "caldav"`, `caldav_url` (see `config.toml`) and `caldav_user`. The user makes an app password at their provider (iCloud: account.apple.com → App-Specific Passwords) and saves it themselves in a terminal: `uv run ../shared/tools/secret.py set caldav-password` (it asks with hidden input), paste, Enter, Ctrl-D. `check` names the calendar used and the others; set `calendar` to pick one.
    - **Read only, nothing to sign in**: `backend = "ics"`. A private iCal address (Google: Settings → the calendar → "Secret address in iCal format") works like a password: the user saves it themselves in a terminal, `uv run ../shared/tools/secret.py set calendar-ics-url` (it asks with hidden input), paste, Enter, Ctrl-D, and `ics_file` stays empty. A `.ics` file on this computer goes in `ics_file`. Events cannot be added.
 2. Run `uv run tools/cal.py check` once, then `agenda --day today`, and show the result. On an error, fix the setting it names and run it again.
-3. When it works, switch on the routines that apply in `settings.toml` (`ready = true`, and `[routines."<name>"]` with `enabled = true` for "Today's agenda", or "Today's agenda (connector)" with `connector`, and "Starting soon", which needs the script; never in `assistant.toml`), run `"$AGENT_WORKBENCH_BIN" assistant reload`, and say what will happen: today's agenda on weekdays at 08:00, a notification about 15 minutes before each event. Nothing needs a restart.
+3. When it works, switch on the routines that apply in `settings.toml` (`ready = true`, and `[routines."<name>"]` with `enabled = true` for "Today's agenda", or "Today's agenda (connector)" with `connector`, and "Starting soon", which needs the script; never in `assistant.toml`), run `"$MAGI_DOCK_BIN" assistant reload`, and say what will happen: today's agenda on weekdays at 08:00, a notification about 15 minutes before each event. Nothing needs a restart.
 
 Never ask for a password, token, key or private calendar address in this conversation, and never open `~/.config/assistant/secrets/`. Credentials live only there: `config.toml` names secret files and holds no user:password in `caldav_url` (the script refuses one); if the user pastes one anyway, do not write it anywhere and ask them to save it in the secret file.
 
@@ -55,7 +55,7 @@ Reading the calendar and adding routines for the user's own reminders need no ap
 
 ## Base capabilities
 
-1. **Scheduled tasks.** Reminders before events and preparation tasks are routines that send a message: `"$AGENT_WORKBENCH_BIN" routine add (--in 2h | --at "YYYY-MM-DD HH:MM" | --daily HH:MM [--days mon,fri] | --every 1d) --message "…" [--to this|<assistant>]`; `routine list` shows them, `routine rm <id>` removes one. Messages only (never a command), at least 15 minutes apart. Example: `routine add --at "2026-11-20 09:30" --message "Interview at 10:00 with …: read their CV first"`. Remove the reminder when its event is cancelled.
-2. **Shared LLM Wiki.** Read `../shared/wiki/index.md` and the pages it links (people, projects behind a meeting) to say who someone is or what a meeting is about. To record something lasting (a recurring commitment, a new contact), hand it to Moss: `"$AGENT_WORKBENCH_BIN" ask main "Remember: …"`. Never edit `../shared/wiki` directly.
+1. **Scheduled tasks.** Reminders before events and preparation tasks are routines that send a message: `"$MAGI_DOCK_BIN" routine add (--in 2h | --at "YYYY-MM-DD HH:MM" | --daily HH:MM [--days mon,fri] | --every 1d) --message "…" [--to this|<assistant>]`; `routine list` shows them, `routine rm <id>` removes one. Messages only (never a command), at least 15 minutes apart. Example: `routine add --at "2026-11-20 09:30" --message "Interview at 10:00 with …: read their CV first"`. Remove the reminder when its event is cancelled.
+2. **Shared LLM Wiki.** Read `../shared/wiki/index.md` and the pages it links (people, projects behind a meeting) to say who someone is or what a meeting is about. To record something lasting (a recurring commitment, a new contact), hand it to Moss: `"$MAGI_DOCK_BIN" ask main "Remember: …"`. Never edit `../shared/wiki` directly.
 
 Shared rules: `../AGENTS.md` (read it if your CLI has not already).

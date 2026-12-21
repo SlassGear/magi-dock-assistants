@@ -1,5 +1,5 @@
-# Bilibili: settings Agent Workbench reads. After editing, run
-# `agent-workbench assistant reload` (or Reload assistants in Moss's menu).
+# Bilibili: settings Magi Dock reads. After editing, run
+# `magi-dock assistant reload` (or Reload assistants in Moss's menu).
 name = "Bilibili"
 # claude or codex
 agent = "claude"

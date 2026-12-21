@@ -22,7 +22,7 @@ Ask one step at a time, with the client's question tool (shared rules: ask as a 
    (paste each value and press Enter; nothing is shown; on Windows, in Git Bash, the binary is `bin/kuake-v1.6.0.exe`). Two short values instead of the whole `Cookie` header, because a terminal line holds about 4 KB and a long header could be cut off silently. If a later command fails on downloads only, the full header may be needed: `KUAKE_COOKIE` the same way. Either way it is saved in `~/.config/kuake/credentials.json`, mode 600, outside this repository. Never ask for the cookie in the conversation, never read that file, and never change `login.py` to print or store cookie values. For the manual way, confirm with the question tool that they did it.
 3. Check: `uv run tools/kuake.py auth status` (shows only cookie names) and `uv run tools/kuake.py user`. On failure, say what failed and go back to step 2.
 4. Ask whether there are folders they usually use (e.g. where uploads go, what shares default to: validity, passcode) and put the answers in `AGENTS.local.md`.
-5. Set `ready = true` in `settings.toml` and run `"$AGENT_WORKBENCH_BIN" assistant reload`.
+5. Set `ready = true` in `settings.toml` and run `"$MAGI_DOCK_BIN" assistant reload`.
 
 ## When the user asks
 
@@ -57,8 +57,8 @@ Listing, info, `share-list`, creating a folder the user asked for, uploading the
 
 ## Base capabilities
 
-- **Scheduled tasks:** `"$AGENT_WORKBENCH_BIN" routine add --in 2h|--at "YYYY-MM-DD HH:MM"|--daily HH:MM [--days mon,fri]|--every 1d --message "…" [--to this|<assistant>]`; `routine list`, `routine rm <id>`. Messages only.
-- **The shared wiki (LLM Wiki):** read `../shared/wiki/index.md` and the pages it points to when knowing the user matters. To keep something lasting, hand it to Moss: `"$AGENT_WORKBENCH_BIN" ask main "Remember: …"`. Do not edit `../shared/wiki/` yourself.
+- **Scheduled tasks:** `"$MAGI_DOCK_BIN" routine add --in 2h|--at "YYYY-MM-DD HH:MM"|--daily HH:MM [--days mon,fri]|--every 1d --message "…" [--to this|<assistant>]`; `routine list`, `routine rm <id>`. Messages only.
+- **The shared wiki (LLM Wiki):** read `../shared/wiki/index.md` and the pages it points to when knowing the user matters. To keep something lasting, hand it to Moss: `"$MAGI_DOCK_BIN" ask main "Remember: …"`. Do not edit `../shared/wiki/` yourself.
 
 ## Where things live
 

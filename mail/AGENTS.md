@@ -12,13 +12,13 @@ Every morning at 10:00 the routine "Daily summary" runs `uv run tools/fetch.py u
 
 ## Setting up
 
-When Agent Workbench sends `[Workbench: Set up]`, or the user asks to add a mailbox (one at a time; repeat for each):
+When Magi Dock sends `[Workbench: Set up]`, or the user asks to add a mailbox (one at a time; repeat for each):
 
 1. Ask for the mail address, and optionally a short name for it (work, personal). Run `uv run tools/fetch.py add <address> [--name <name>]`: it adds the account to `config.toml`, guessing the server for Gmail, Outlook, QQ, 163, 126, iCloud, Yahoo and Fastmail. If it cannot tell, ask who hosts the mailbox and pass `--host gmail|outlook|…` (a company Google Workspace or Microsoft 365 mailbox) or the server's name. Another folder than INBOX: `--folder`.
 2. The command prints the one thing the user does in a terminal (never in this conversation): `uv run ../shared/tools/secret.py set mail-<name>`, with an app password or authorization code from their provider (it asks with hidden input). Wait until they say it is done; check with `uv run ../shared/tools/secret.py check mail-<name>`.
 3. Run `uv run tools/fetch.py` and show the result: the first time it counts the account's last two days of mail and writes them to `raw/mail/preview.md`. Do not read the mail files or the preview during setup; tell the user they can open the preview, or ask you to sort the mail. Errors go to stderr, one line per account that failed.
 4. Ask whether there is another mailbox; if so, go back to 1.
-5. When at least one works, switch on the routine and set `ready = true` in `settings.toml` (`[routines."Check mail"]` with `enabled = true`; never in `assistant.toml`), run `"$AGENT_WORKBENCH_BIN" assistant reload`, and tell the user mail is now checked every 30 minutes, quietly (how to be told: How mail arrives), and that the Daily summary at 10:00 brings what is still unread.
+5. When at least one works, switch on the routine and set `ready = true` in `settings.toml` (`[routines."Check mail"]` with `enabled = true`; never in `assistant.toml`), run `"$MAGI_DOCK_BIN" assistant reload`, and tell the user mail is now checked every 30 minutes, quietly (how to be told: How mail arrives), and that the Daily summary at 10:00 brings what is still unread.
 
 To remove a mailbox, delete its `[[accounts]]` block from `config.toml`. Never ask for a password and never read the secrets folder. If fetching fails, show the error and the step to fix.
 
@@ -54,7 +54,7 @@ It logs in to SMTP with the account's own app password (the same secret as readi
 
 ## Base capabilities
 
-- **Scheduled tasks:** `"$AGENT_WORKBENCH_BIN" routine add --in 2h|--at "YYYY-MM-DD HH:MM"|--daily HH:MM [--days mon,fri]|--every 1d --message "…" [--to this|<assistant>]`; `routine list`, `routine rm <id>` (messages only, at least 15 minutes apart). For example, a reminder to answer a mail before its deadline.
-- **The shared wiki:** read `../shared/wiki/index.md` and the pages it points to (who a sender is, which project a thread belongs to). To keep something lasting, hand it to Moss: `"$AGENT_WORKBENCH_BIN" ask main "Remember: …"`. Do not edit `../shared/wiki/` yourself.
+- **Scheduled tasks:** `"$MAGI_DOCK_BIN" routine add --in 2h|--at "YYYY-MM-DD HH:MM"|--daily HH:MM [--days mon,fri]|--every 1d --message "…" [--to this|<assistant>]`; `routine list`, `routine rm <id>` (messages only, at least 15 minutes apart). For example, a reminder to answer a mail before its deadline.
+- **The shared wiki:** read `../shared/wiki/index.md` and the pages it points to (who a sender is, which project a thread belongs to). To keep something lasting, hand it to Moss: `"$MAGI_DOCK_BIN" ask main "Remember: …"`. Do not edit `../shared/wiki/` yourself.
 
 Shared rules: `../AGENTS.md` (read it if your CLI has not already).

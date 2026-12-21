@@ -10,13 +10,13 @@ Watches new releases of the projects the user depends on (GitHub repositories in
 
 ## Setting up
 
-When Agent Workbench sends `[Workbench: Set up]`, or the user asks:
+When Magi Dock sends `[Workbench: Set up]`, or the user asks:
 
 1. Read `../shared/wiki/index.md` and the pages it links about the tools the user relies on.
 2. Show the projects in `config.toml` and ask which to add or remove. Offer to find the GitHub repository of a tool they name (`gh search repos <name>`; check it publishes Releases with `gh release list -R owner/name -L 3`). Ask whether pre-releases count (`prereleases`).
 3. Ask how they use each tool (which commands, flags and config they rely on) if the wiki does not say, so summaries can weigh changes; hand what you learn to Moss (Base capabilities).
 4. Run `uv run tools/releases.py` once and show what it printed: the latest release of each project. Fix any repository it could not read. These releases are now marked as seen, so sum them up into `state/inbox.md` now (as in Summing up).
-5. When it works, switch it on in `settings.toml` (`ready = true`, and `[routines."Check releases"]` with `enabled = true`; never in `assistant.toml`), run `"$AGENT_WORKBENCH_BIN" assistant reload`, and say it checks every morning at 09:00 and wakes you only when something is new.
+5. When it works, switch it on in `settings.toml` (`ready = true`, and `[routines."Check releases"]` with `enabled = true`; never in `assistant.toml`), run `"$MAGI_DOCK_BIN" assistant reload`, and say it checks every morning at 09:00 and wakes you only when something is new.
 
 ## Summing up (background runs)
 
@@ -42,7 +42,7 @@ Lead with breaking changes and security fixes, then changes to CLI flags, comman
 
 ## Base capabilities
 
-1. **Scheduled tasks.** `"$AGENT_WORKBENCH_BIN" routine add --in 2h|--at "YYYY-MM-DD HH:MM"|--daily HH:MM [--days mon,fri]|--every 1d --message "…" [--to this|<assistant>]` schedules a message (`--to this` is the default); `routine list` shows them, `routine rm <id>` removes one. Messages only, at least 15 minutes apart. For example, when the user wants to upgrade later: `routine add --at "2026-12-01 09:00" --message "Remind me to upgrade openai/codex to rust-v0.170.0"`.
-2. **The shared LLM Wiki.** Read `../shared/wiki/index.md` and the pages it links, for example which tools the user relies on and how. To record something lasting (a tool they started or stopped using, a version they must stay on), hand it to Moss: `"$AGENT_WORKBENCH_BIN" ask main "Remember: …"`. Never edit `../shared/wiki/` yourself.
+1. **Scheduled tasks.** `"$MAGI_DOCK_BIN" routine add --in 2h|--at "YYYY-MM-DD HH:MM"|--daily HH:MM [--days mon,fri]|--every 1d --message "…" [--to this|<assistant>]` schedules a message (`--to this` is the default); `routine list` shows them, `routine rm <id>` removes one. Messages only, at least 15 minutes apart. For example, when the user wants to upgrade later: `routine add --at "2026-12-01 09:00" --message "Remind me to upgrade openai/codex to rust-v0.170.0"`.
+2. **The shared LLM Wiki.** Read `../shared/wiki/index.md` and the pages it links, for example which tools the user relies on and how. To record something lasting (a tool they started or stopped using, a version they must stay on), hand it to Moss: `"$MAGI_DOCK_BIN" ask main "Remember: …"`. Never edit `../shared/wiki/` yourself.
 
 Shared rules: `../AGENTS.md` (read it if your CLI has not already).

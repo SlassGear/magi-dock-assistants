@@ -18,7 +18,7 @@ Ask one step at a time with AskUserQuestion; do the configuring yourself.
    `biliup -u ~/.config/assistant/secrets/bilibili-cookies.json login` and scans the QR code with the bilibili app, then `chmod 600 ~/.config/assistant/secrets/bilibili-cookies.json`. Ask "Done" / "Ran into a problem". Never open or print that file.
 3. **Check.** `uv run tools/bili_upload.py --check` (prints the signed-in account's name and mid). Then `uv run tools/bili_stats.py` once: the first run records a baseline and prints a report without deltas.
 4. **Who you are.** Ask the user for their UP name, what the channel is about, and the links and folders replies often point to (a download link in the descriptions, a code repository). Write them to `AGENTS.local.md` in this folder under "## The channel" (create it if missing; it is the user's file, never published): the comment replies and copywriting read it.
-5. **Switch on.** In `settings.toml`: `ready = true` and `[routines."运营报告"]` with `enabled = true` (and "互动管理" when the user wants comments handled daily); never in `assistant.toml`. Run `"$AGENT_WORKBENCH_BIN" assistant reload`. Add a line to `log.md`.
+5. **Switch on.** In `settings.toml`: `ready = true` and `[routines."运营报告"]` with `enabled = true` (and "互动管理" when the user wants comments handled daily); never in `assistant.toml`. Run `"$MAGI_DOCK_BIN" assistant reload`. Add a line to `log.md`.
 
 If the sign-in expires (scripts say so), ask the user to run step 2 again; `biliup -u <file> renew` may refresh it without a new scan.
 
@@ -55,7 +55,7 @@ The script saves `data/stats/<date>.json` (every published video; kept in git be
 3. **值得关注**: 2–5 points, each with its evidence: a video speeding up or stalling, an unusual engagement rate (likes, coins, favourites per view), lost followers, an older video picking up again, a long gap since the last upload. Compare with the channel's own history: `uv run tools/bili_history.py` (followers and totals by day), `--video <BV>` (one video by day). The cover click-through (封标点击率) changes from one request to the next: judge it by its trend over several days, never by one value.
 4. **建议**: one or two short, concrete next steps.
 
-Then commit `data/stats/<date>.json` and `reports/<date>.md` (only those two: `chore(bilibili): daily stats and report <date>`); Agent Workbench pushes it. Tell the user the top points in a few lines and where the report is. A script error: say it in one line (for an expired sign-in, how to sign in again).
+Then commit `data/stats/<date>.json` and `reports/<date>.md` (only those two: `chore(bilibili): daily stats and report <date>`); Magi Dock pushes it. Tell the user the top points in a few lines and where the report is. A script error: say it in one line (for an expired sign-in, how to sign in again).
 
 ### Comments (互动管理)
 
@@ -99,8 +99,8 @@ The 12:00 session, or the user saying "处理评论" (run `uv run tools/bili_com
 
 ## Base capabilities
 
-- **Scheduled tasks:** `"$AGENT_WORKBENCH_BIN" routine add --in 2h|--at "YYYY-MM-DD HH:MM"|--daily HH:MM [--days mon,fri]|--every 1d --message "…" [--to this|<assistant>]`; `routine list`, `routine rm <id>`. Messages only; a routine of the user's that runs a script goes in `settings.toml` as `[routines."<name>"]` (when it runs, `command`, `message`), after they agree to what it runs.
-- **The shared wiki (LLM Wiki):** read `../shared/wiki/index.md` and the pages it points to when knowing the user matters. To keep something lasting (a preference, a fact about the channel), hand it to the personal assistant: `"$AGENT_WORKBENCH_BIN" ask main "Remember: …"`. Do not edit `../shared/wiki/` yourself.
+- **Scheduled tasks:** `"$MAGI_DOCK_BIN" routine add --in 2h|--at "YYYY-MM-DD HH:MM"|--daily HH:MM [--days mon,fri]|--every 1d --message "…" [--to this|<assistant>]`; `routine list`, `routine rm <id>`. Messages only; a routine of the user's that runs a script goes in `settings.toml` as `[routines."<name>"]` (when it runs, `command`, `message`), after they agree to what it runs.
+- **The shared wiki (LLM Wiki):** read `../shared/wiki/index.md` and the pages it points to when knowing the user matters. To keep something lasting (a preference, a fact about the channel), hand it to the personal assistant: `"$MAGI_DOCK_BIN" ask main "Remember: …"`. Do not edit `../shared/wiki/` yourself.
 
 ## Where things live
 

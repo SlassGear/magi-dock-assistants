@@ -6,19 +6,19 @@ Handles the GitHub code reviews the user is asked for. It notices new pull reque
 
 - **Routine "Check review requests"** (every 30 minutes) runs `uv run tools/prs.py`. It asks GitHub through `gh` (signed in as the user) for open pull requests that request the user's review, directly or through a team, limited by `config.toml`. With `review_required = true` it also lists those in the configured `owners`/`repos` that still need an approving review (branch protection) though no person or team was asked, except the user's own; they are marked "review required". Drafts are left out unless `drafts = true`. It prints the ones not seen before, or with new commits since, one per line:
   `- owner/repo#n Title (by login, +added/-deleted in N files)[ — review required][ — draft][ — new commits] <url>`
-  Nothing new: it prints nothing and nobody is woken. On an error (gh missing, not signed in, network) it exits non-zero with one line, and Agent Workbench shows the run as failed. What it has seen is kept in `raw/reviews/.seen`; deleting that file makes the next run list everything again.
+  Nothing new: it prints nothing and nobody is woken. On an error (gh missing, not signed in, network) it exits non-zero with one line, and Magi Dock shows the run as failed. What it has seen is kept in `raw/reviews/.seen`; deleting that file makes the next run list everything again.
 - **`uv run tools/draft.py reviews/<owner>-<repo>-<n>.md`** checks a review draft, writes the exact request to `raw/post/<owner>-<repo>-<n>.json`, and prints what would be posted and the command that posts it. It never contacts GitHub.
 - **Routine "Sync review skill upstream"** (optional, Mondays 10:00, off by default) runs `uv run tools/skill_upstream.py` to check whether `mattpocock/skills` updated the vendored `review-axes` upstream file; nothing new prints nothing.
 - **The user**, in a conversation (below).
 
 ## Setting up
 
-When Agent Workbench sends `[Workbench: Set up]`, or the user asks:
+When Magi Dock sends `[Workbench: Set up]`, or the user asks:
 
 1. Run `gh auth status`. If it is not signed in, ask the user to run `gh auth login` in their own terminal, and wait. No secret is needed: `gh` keeps its own sign-in. Never ask for a token.
 2. Ask whether to watch every repository or only some (`repos`, `owners` in `config.toml`), what to leave out (`ignore`; by author or title prefix: `ignore_prs`), whether to also list pull requests that need a review nobody was asked for (`review_required`, needs `owners` or `repos`), and whether to list drafts (`drafts`). Write the answers into `config.toml`.
 3. Run `uv run tools/prs.py` once and show what it found. The first run lists everything waiting now and remembers it, so record those in `state/reviews.md` (step 1 below) and offer to review them (step 2).
-4. When it works, switch it on in `settings.toml` (`ready = true`, and `[routines."Check review requests"]` with `enabled = true`; never in `assistant.toml`), run `"$AGENT_WORKBENCH_BIN" assistant reload`, and tell the user it checks every 30 minutes and only wakes them when something new arrives.
+4. When it works, switch it on in `settings.toml` (`ready = true`, and `[routines."Check review requests"]` with `enabled = true`; never in `assistant.toml`), run `"$MAGI_DOCK_BIN" assistant reload`, and tell the user it checks every 30 minutes and only wakes them when something new arrives.
 
 ## When review requests arrive
 
@@ -83,7 +83,7 @@ When routine **"Sync review skill upstream"** wakes you (or the user asks to syn
 
 ## Base capabilities
 
-- **Scheduled tasks.** To follow something up later (a reminder about a waiting review, a check after the author pushes), schedule a message: `"$AGENT_WORKBENCH_BIN" routine add --in 2h|--at "YYYY-MM-DD HH:MM"|--daily HH:MM [--days mon,fri]|--every 1d --message "…" [--to this|<assistant>]`. `routine list` shows them, `routine rm <id>` removes one. They carry messages only (never commands) and are at least 15 minutes apart.
-- **Shared LLM Wiki.** When knowing the user matters (their projects, the languages they work in, how strict or brief they like reviews), read `../shared/wiki/index.md` and the pages it points to. To record something lasting (a review preference, a project fact), hand it to Moss: `"$AGENT_WORKBENCH_BIN" ask main "Remember: …"`. Moss keeps the wiki; never edit `../shared/wiki` directly.
+- **Scheduled tasks.** To follow something up later (a reminder about a waiting review, a check after the author pushes), schedule a message: `"$MAGI_DOCK_BIN" routine add --in 2h|--at "YYYY-MM-DD HH:MM"|--daily HH:MM [--days mon,fri]|--every 1d --message "…" [--to this|<assistant>]`. `routine list` shows them, `routine rm <id>` removes one. They carry messages only (never commands) and are at least 15 minutes apart.
+- **Shared LLM Wiki.** When knowing the user matters (their projects, the languages they work in, how strict or brief they like reviews), read `../shared/wiki/index.md` and the pages it points to. To record something lasting (a review preference, a project fact), hand it to Moss: `"$MAGI_DOCK_BIN" ask main "Remember: …"`. Moss keeps the wiki; never edit `../shared/wiki` directly.
 
 Shared rules: `../AGENTS.md` (read it if your CLI has not already).
