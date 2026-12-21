@@ -13,7 +13,7 @@ Handles the GitHub code reviews the user is asked for. It notices new pull reque
 
 ## Setting up
 
-When Magi Dock sends `[Workbench: Set up]`, or the user asks:
+When Magi Dock sends `[Magi Dock: Set up]`, or the user asks:
 
 1. Run `gh auth status`. If it is not signed in, ask the user to run `gh auth login` in their own terminal, and wait. No secret is needed: `gh` keeps its own sign-in. Never ask for a token.
 2. Ask whether to watch every repository or only some (`repos`, `owners` in `config.toml`), what to leave out (`ignore`; by author or title prefix: `ignore_prs`), whether to also list pull requests that need a review nobody was asked for (`review_required`, needs `owners` or `repos`), and whether to list drafts (`drafts`). Write the answers into `config.toml`.

@@ -10,7 +10,7 @@ Watches new releases of the projects the user depends on (GitHub repositories in
 
 ## Setting up
 
-When Magi Dock sends `[Workbench: Set up]`, or the user asks:
+When Magi Dock sends `[Magi Dock: Set up]`, or the user asks:
 
 1. Read `../shared/wiki/index.md` and the pages it links about the tools the user relies on.
 2. Show the projects in `config.toml` and ask which to add or remove. Offer to find the GitHub repository of a tool they name (`gh search repos <name>`; check it publishes Releases with `gh release list -R owner/name -L 3`). Ask whether pre-releases count (`prereleases`).

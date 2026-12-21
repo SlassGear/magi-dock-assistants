@@ -18,7 +18,7 @@ The script cannot move or delete events: with the connector use its tools (after
 
 ## Setting up
 
-When Magi Dock sends `[Workbench: Set up]`, or the user asks:
+When Magi Dock sends `[Magi Dock: Set up]`, or the user asks:
 
 1. Ask which calendar they use, and set `backend` and its settings in `config.toml`:
    - **Google Calendar.** If this session has Google Calendar connector tools (Claude), offer them: set `backend = "connector"`; the routine for it is "Today's agenda (connector)" (its message asks you to read the calendar) instead of "Today's agenda", and "Starting soon" stays off, since the connector works only in a session. Otherwise `backend = "google"` (`google_calendar = "primary"`, or a calendar ID from Google Calendar → Settings → Integrate calendar). The user, step by step:

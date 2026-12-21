@@ -42,14 +42,14 @@ Passwords and tokens never go through the conversation: you save them yourself w
 
 ## Your copy stays yours
 
-- **Updates are your call.** When this catalog has a newer version, the workbench says so; **Update** shows first what each file would do, with anything that runs on your computer marked.
+- **Updates are your call.** When this catalog has a newer version, Magi Dock says so; **Update** shows first what each file would do, with anything that runs on your computer marked.
 - **Your changes survive updates.** Change an assistant's procedure or a skill and the change is yours: files you did not change take the new version, files you changed get the update merged in, and what does not merge stays as you have it unless you choose otherwise (or ask Moss to merge it).
 - **Make it yours without forking it.** Keep the definition as it is here and put your own touches beside it:
   - `settings.toml`: switches, card text, and routines. `[routines."<name>"]` changes only the keys you set of a routine here (another time, message or command); a new name is a routine of your own.
   - `AGENTS.local.md`: your rules, who you are, how you like things done. Claude Code and Codex both read it after `AGENTS.md`, and it wins where they differ.
 
   Updates then simply replace the definition, and the preview says what your settings keep over them.
-- **Your data stays private.** `settings.toml` (your choices), `config.toml`, `state/`, `log.md` and every record live only in your repository. Definition files you did not change are not committed there at all; on another computer the workbench installs them again from `assistants.lock.toml`.
+- **Your data stays private.** `settings.toml` (your choices), `config.toml`, `state/`, `log.md` and every record live only in your repository. Definition files you did not change are not committed there at all; on another computer Magi Dock installs them again from `assistants.lock.toml`.
 
 ## What an assistant is
 
@@ -75,7 +75,7 @@ Before you publish, take out everything personal: accounts, addresses, names, re
 
 ## Security
 
-Installing an assistant runs its scripts on your computer, with your account, on the schedule its routines set. Read an assistant's `tools/` and `assistant.toml` before you set it up, and install only from catalogs you trust. The workbench marks every update that changes what runs.
+Installing an assistant runs its scripts on your computer, with your account, on the schedule its routines set. Read an assistant's `tools/` and `assistant.toml` before you set it up, and install only from catalogs you trust. Magi Dock marks every update that changes what runs.
 
 Mail, which reads messages from anyone, asks before each command and edit, and its `.claude/settings.json` takes away the web and the secrets folder. See [SECURITY.md](SECURITY.md) to report a problem.
 

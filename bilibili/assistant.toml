@@ -69,7 +69,7 @@ ready = false
 #
 # background = true hands the message (and what the command printed) to a
 # run nobody watches, not to a session: for outside content such as mail.
-# It can only read and edit files here; the workbench commits its changes.
+# It can only read and edit files here; Magi Dock commits its changes.
 # [[routines]]
 # name = "Sort new mail"
 # every = "30m"
