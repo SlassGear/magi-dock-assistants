@@ -25,7 +25,7 @@
 
 ## 快速开始
 
-**前提：** 已安装 [SG-00 Magi Dock](https://github.com/SlassGear/magi-dock) v0.7.92 或更新版本并设置好助手；[Claude Code](https://docs.anthropic.com/en/docs/claude-code) 或 [Codex](https://github.com/openai/codex) 至少一个已登录；脚本需要 [uv](https://docs.astral.sh/uv/)。
+**前提：** 已安装 [SG-00 Magi Dock](https://github.com/SlassGear/magi-dock) v0.8.0 或更新版本并设置好助手；[Claude Code](https://docs.anthropic.com/en/docs/claude-code) 或 [Codex](https://github.com/openai/codex) 至少一个已登录；脚本需要 [uv](https://docs.astral.sh/uv/)。
 
 1. 在 Magi Dock 打开 **Settings → Assistants → Add from a catalog**，点 **Browse**。这个目录是默认的。
 2. 挑一个助手，选好文件夹名和 agent，点 **Install**。
@@ -42,14 +42,14 @@ magi-dock assistant install mail --agent codex
 
 ## 你的副本始终是你的
 
-- **更新由你决定。** 目录有新版本时 workbench 会提示；点 **Update** 先列出每个文件会怎样，会在你电脑上运行的改动单独标出。
+- **更新由你决定。** 目录有新版本时 Magi Dock 会提示；点 **Update** 先列出每个文件会怎样，会在你电脑上运行的改动单独标出。
 - **你的修改在更新后保留。** 你改过的做法或技能就是你的：没改过的文件换成新版，改过的把上游改动合并进来，合并不了的保持你的版本，除非你选用上游的（也可以让 Moss 帮你合并）。
 - **不用 fork 也能个人化。** 定义保持和这里一致，你的东西放在旁边：
   - `settings.toml`：开关、卡片文字、定时任务。`[routines."名字"]` 只改你写了的字段（时间、消息、命令），新名字就是你自己的定时任务。
   - `AGENTS.local.md`：你的规则、你是谁、你喜欢的做法。Claude Code 和 Codex 都会在 `AGENTS.md` 之后读它，不一致时以它为准。
 
   这样更新就是直接换新版，预览里会写明你的设置保留了什么。
-- **你的数据始终私有。** `settings.toml`（你的选择）、`config.toml`、`state/`、`log.md` 和所有记录只在你的仓库。没改过的定义文件根本不进你的仓库，换电脑时 workbench 按 `assistants.lock.toml` 从这里装回来。
+- **你的数据始终私有。** `settings.toml`（你的选择）、`config.toml`、`state/`、`log.md` 和所有记录只在你的仓库。没改过的定义文件根本不进你的仓库，换电脑时 Magi Dock 按 `assistants.lock.toml` 从这里装回来。
 
 ## 一个助手由什么组成
 
@@ -75,7 +75,7 @@ mail/
 
 ## 安全
 
-安装助手意味着它的脚本会以你的账号、按定时任务在你的电脑上运行。设置之前先读一读它的 `tools/` 和 `assistant.toml`，只从你信任的目录安装。改变运行内容的更新，workbench 都会标出。
+安装助手意味着它的脚本会以你的账号、按定时任务在你的电脑上运行。设置之前先读一读它的 `tools/` 和 `assistant.toml`，只从你信任的目录安装。改变运行内容的更新，Magi Dock 都会标出。
 
 邮件助手会读任何人发来的内容，所以每条命令和编辑都先问你，它的 `.claude/settings.json` 也拿掉了网络和密钥目录。发现问题请按 [SECURITY.md](SECURITY.md) 报告。
 

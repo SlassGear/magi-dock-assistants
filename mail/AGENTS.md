@@ -12,7 +12,7 @@ Every morning at 10:00 the routine "Daily summary" runs `uv run tools/fetch.py u
 
 ## Setting up
 
-When Magi Dock sends `[Workbench: Set up]`, or the user asks to add a mailbox (one at a time; repeat for each):
+When Magi Dock sends `[Magi Dock: Set up]`, or the user asks to add a mailbox (one at a time; repeat for each):
 
 1. Ask for the mail address, and optionally a short name for it (work, personal). Run `uv run tools/fetch.py add <address> [--name <name>]`: it adds the account to `config.toml`, guessing the server for Gmail, Outlook, QQ, 163, 126, iCloud, Yahoo and Fastmail. If it cannot tell, ask who hosts the mailbox and pass `--host gmail|outlook|…` (a company Google Workspace or Microsoft 365 mailbox) or the server's name. Another folder than INBOX: `--folder`.
 2. The command prints the one thing the user does in a terminal (never in this conversation): `uv run ../shared/tools/secret.py set mail-<name>`, with an app password or authorization code from their provider (it asks with hidden input). Wait until they say it is done; check with `uv run ../shared/tools/secret.py check mail-<name>`.

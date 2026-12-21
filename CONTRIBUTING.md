@@ -19,7 +19,7 @@ for t in */tools/test_*.py; do (cd "${t%%/tools/*}" && uv run "tools/${t##*/}") 
 
 - **Definitions only.** No accounts, addresses, names, tokens, real IDs or personal examples, in code, tests or docs. Data folders (`state/`, `raw/`, `drafts/`, `reports/`) and `log.md` do not belong here; `.gitignore` leaves out caches.
 - **Setup writes only the owner's files.** Switching on, card text and routines go in `settings.toml`; who the user is and their rules in `AGENTS.local.md`; script settings in `config.toml`; work in progress in `state/`. A setup step never edits `assistant.toml`, `AGENTS.md` or a skill, so the owner's copy stays the catalog's and updates replace it cleanly. A skill that needs to know the user reads `AGENTS.local.md` or a file in `state/`.
-- **Both agents.** Keep the procedure in `AGENTS.md` and skills in `.agents/skills/`; do not add a `CLAUDE.md` (the workbench makes it). Claude-only settings go in `.claude/settings.json`.
+- **Both agents.** Keep the procedure in `AGENTS.md` and skills in `.agents/skills/`; do not add a `CLAUDE.md` (Magi Dock makes it). Claude-only settings go in `.claude/settings.json`.
 - **Safe by default.** New routines ship with `enabled = false` and the assistant with `ready = false`. Anything that sends, posts, deletes or spends asks the user first. Secrets are read from files the user saves with `secret.py`, never asked for in the conversation.
 - **Scripts.** Python with inline `uv` metadata (`#!/usr/bin/env -S uv run --script`), standard library where possible, with a test.
 - **Keep the card true.** `description`, `capabilities`, `examples` and `requires` in `assistant.toml` say what the assistant really does.

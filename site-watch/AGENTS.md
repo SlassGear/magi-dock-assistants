@@ -6,11 +6,11 @@ Watches the user's sites: HTTP status, optionally a piece of text on the page, a
 
 - **The routine "Check sites"** runs `uv run tools/check.py` every 15 minutes. It is only a script: no agent, no tokens. It prints, and so notifies the user, only when a site goes down (`DOWN`), comes back (`BACK`), or its certificate enters the warning window (`CERT`); otherwise it prints nothing. Sites are checked several at once, and a failing site is tried again after 5 seconds before it counts as down. Its memory is `raw/sites/state.json` (not committed); a site removed from `config.toml` drops out of it.
 - **The user** opens a session here: often after such a notification, to ask why, or to change the list.
-- **`[Workbench: Set up]`**: see Setting up.
+- **`[Magi Dock: Set up]`**: see Setting up.
 
 ## Setting up
 
-When Magi Dock sends `[Workbench: Set up]`, or the user asks:
+When Magi Dock sends `[Magi Dock: Set up]`, or the user asks:
 
 1. Ask which addresses to watch and, for each, whether it answers with a status other than 200, which text on the page shows it really works, and how many days before certificate expiry to warn (default 14).
 2. Add them as `[[sites]]` tables at the end of `config.toml` (keys: `url`, `expect`, `contains`, `tls_days`; the comments there explain them).
