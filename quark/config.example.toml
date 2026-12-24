@@ -1,5 +1,5 @@
-# 夸克网盘助手: settings tools/kuake.py reads. No secrets here: the login
-# cookie is saved by kuake itself in ~/.config/kuake/credentials.json (mode 600).
+# 网盘助手: settings tools/kuake.py and tools/bdp.py read. No secrets here: Quark's
+# login cookie is saved by kuake itself in ~/.config/kuake/credentials.json (mode 600).
 
 [kuake]
 # Pinned release of github.com/zhangjingwei/kuake_cli (unofficial, AGPL-3.0).
@@ -37,3 +37,13 @@ sha256 = "5a1fc72bd4eb4c8c834664b59772d3a7face7c1df200d559210b0db0860f7278"
 [kuake.builds.windows-amd64]
 url = "https://github.com/zhangjingwei/kuake_cli/releases/download/v1.6.0/kuake-v1.6.0-windows-amd64.exe"
 sha256 = "f06dadae867af0042d8ced0b4e8a0289b82b6ddfe1ab6f1f346a490dade08065"
+
+# Baidu Netdisk (百度网盘): tools/bdp.py runs bdp from this repository at this
+# commit, never from npm. Its install script fetches the BaiduPCS-Go engine and
+# checks the SHA-256 pinned in the same commit. To change the commit, read what
+# changed in the repository first. The login is kept in ~/.bdp/, not here.
+[bdp]
+repo = "https://github.com/winkidney/baiduwangpan-cli"
+commit = "573ae56b8c14c6b6a208306652d5b64f14b7c87d"
+# Where it is kept, relative to this folder (not in git).
+dir = "bin/baiduwangpan-cli"
