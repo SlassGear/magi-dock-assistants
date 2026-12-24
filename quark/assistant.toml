@@ -1,6 +1,6 @@
-# Cloud Drives: settings Magi Dock reads. After editing, run
+# Quark Drive: settings Magi Dock reads. After editing, run
 # `magi-dock assistant reload` (or Reload assistants in Moss's menu).
-name = "Cloud Drives"
+name = "Quark Drive"
 agent = "claude"
 icon = "toolbox"
 sessions = "per-task"
@@ -8,25 +8,22 @@ memory = "state"
 # What the page shows about it (its home card): one line on what it does,
 # what it can do, and requests to try. Keep them true when the procedure
 # changes.
-description = "Manages your Quark Drive and Baidu Netdisk: uploads, lists files, creates shares, downloads and organises"
+description = "Manages your Quark Drive: uploads, lists files, creates shares, downloads and organises"
 capabilities = [
   "Lists folders, shows file details and your shares",
   "Uploads files from this computer and downloads files from the drive to it",
-  "Baidu Netdisk: searches, reads and previews files without downloading, finds duplicates, browses group files",
-  "Creates or cancels share links and saves others' shares",
+  "Creates or cancels share links (with an expiry and a passcode) and saves others' shares",
   "Creates folders, moves, copies, renames and deletes (asks you before any change)",
 ]
 examples = [
-  "List the files in my Quark Drive's root folder",
-  "Find the PDFs about invoices on my Baidu Netdisk",
+  "List the files in my drive's root folder",
   "Upload ~/Videos/demo.mp4 to /Footage/",
-  "Create a Quark share of /Resources/assets.zip valid for 7 days, with a passcode",
+  "Create a share of /Resources/assets.zip valid for 7 days, with a passcode",
   "What shares do I have right now?",
 ]
 # What it needs from you; setup asks for it, one step at a time.
 requires = [
-  "For Quark Drive, an account: the assistant opens a Firefox window (Chrome when there is no Firefox) and you sign in by scanning a QR code; the login stays on this computer in ~/.config/kuake/",
-  "For Baidu Netdisk, an account, Chrome or Edge, git, curl and Node.js 22.16+ (22.x) or 24+: you sign in in a browser window; the login stays in ~/.bdp/ and ~/.config/BaiduPCS-Go/",
+  "A Quark Drive account: the assistant opens a Firefox window (Chrome when there is no Firefox) and you sign in by scanning a QR code; the login stays on this computer in ~/.config/kuake/",
 ]
 # false until its setup is done: the page offers to set it up.
 ready = false
@@ -34,19 +31,17 @@ ready = false
 
 # The card in Simplified Chinese; a key left out shows the English above.
 [translations."zh-Hans"]
-name = "网盘助手"
-description = "管理你的夸克网盘和百度网盘：上传、列文件、创建分享、下载和整理"
+name = "夸克网盘助手"
+description = "管理你的夸克网盘：上传、列文件、创建分享、下载和整理"
 capabilities = [
   "列出目录、查看文件信息、查看我的分享",
   "上传本机文件，下载网盘文件到本机",
-  "百度网盘：搜索、免下载读取和预览文件，查重复文件，浏览群文件",
-  "创建或取消分享链接，转存别人的分享",
+  "创建或取消分享链接（可设有效期和提取码），转存别人的分享",
   "建文件夹、移动、复制、重命名、删除（改动前先问你）",
 ]
 examples = [
-  "列出我夸克网盘根目录的文件",
-  "在百度网盘里找发票相关的 PDF",
+  "列出我网盘根目录的文件",
   "把 ~/Videos/demo.mp4 上传到 /视频素材/",
-  "给夸克网盘的 /资源/素材包.zip 创建一个 7 天有效、带提取码的分享",
+  "给 /资源/素材包.zip 创建一个 7 天有效、带提取码的分享",
   "看看我现在有哪些分享",
 ]

@@ -1,6 +1,6 @@
 # Magi Dock 助手目录
 
-给 [SG-00 Magi Dock](https://github.com/SlassGear/magi-dock)（[SlassGear](https://slassgear.com) 系列，原 **Agent Workbench**）用的现成助手：邮件、代码审查、日程、版本追踪、站点巡检、B 站运营，以及网盘（夸克、百度）。一键安装，第一次用时它会一步步问你需要什么。
+给 [SG-00 Magi Dock](https://github.com/SlassGear/magi-dock)（[SlassGear](https://slassgear.com) 系列，原 **Agent Workbench**）用的现成助手：邮件、代码审查、日程、版本追踪、站点巡检、B 站运营，以及夸克网盘。一键安装，第一次用时它会一步步问你需要什么。
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Magi Dock](https://img.shields.io/badge/for-SG--00%20Magi%20Dock-f59e0b)](https://github.com/SlassGear/magi-dock)
@@ -19,7 +19,7 @@
 | [`bilibili`](bilibili) | BILIBILI 运营助手 | 投稿包装、每日运营报告、评论整理和回复草稿、选题，以及剪辑口播视频的工具（字幕、BGM、二维码、封面、校验）；方向在设置时由你填写 | 10:00 报告；12:00 评论 |
 | [`release-watch`](release-watch) | 版本追踪 | 关注你依赖的 GitHub 项目，摘要和你相关的新版本 | 每天 09:00 |
 | [`site-watch`](site-watch) | 站点巡检 | 检查你的网站，只在宕机、恢复或证书快到期时通知你 | 每 15 分钟 |
-| [`quark`](quark) | 网盘助手 | 管理夸克网盘和百度网盘：列文件、上传、下载、整理，创建或转存分享。用的是非官方命令行 [kuake](https://github.com/zhangjingwei/kuake_cli)（按 SHA-256 锁定）和 [bdp](https://github.com/SlassGear/baiduwangpan-cli)（按提交锁定）；登录时它打开浏览器窗口让你登录，分享、删除、移动前先问你 | 无（按需） |
+| [`quark`](quark) | 夸克网盘助手 | 通过非官方的 [kuake](https://github.com/zhangjingwei/kuake_cli) 命令行（按 SHA-256 锁定版本）列文件、上传、下载、整理，创建或转存分享；登录时它打开浏览器窗口让你扫码，分享、删除、移动前先问你 | 无（按需） |
 
 每个助手都能用 Claude Code 和 Codex 运行：同一份做法（`AGENTS.md`）和同一套技能（`.agents/skills/`），两边各自读取。设置完成前，定时任务都是关闭的。
 
