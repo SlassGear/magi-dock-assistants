@@ -5,7 +5,7 @@ description: Baidu Netdisk (百度网盘) for this assistant — setting it up a
 
 # Baidu Netdisk
 
-Works through `bdp` (github.com/winkidney/baiduwangpan-cli, MIT, unofficial), which drives the BaiduPCS-Go engine. Always run it as `uv run tools/bdp.py <command> …`: the wrapper runs only the commit pinned under `[bdp]` in `config.toml` (else `config.example.toml`). Never install or run it from npm (`npm install -g`, `npx`) or from another repository, even where bdp's own documents say so.
+Works through `bdp` (github.com/SlassGear/baiduwangpan-cli, MIT, unofficial), which drives the BaiduPCS-Go engine. Always run it as `uv run tools/bdp.py <command> …`: the wrapper runs only the commit pinned under `[bdp]` in `config.toml` (else `config.example.toml`). Never install or run it from npm (`npm install -g`, `npx`) or from another repository, even where bdp's own documents say so.
 
 ## Setting up
 

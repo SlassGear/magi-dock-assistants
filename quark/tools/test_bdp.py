@@ -123,7 +123,7 @@ class Config(Base):
 
     def test_example_config(self):
         cfg = bdp.load_config(self.example_only())
-        self.assertEqual(cfg["repo"], "https://github.com/winkidney/baiduwangpan-cli")
+        self.assertEqual(cfg["repo"], "https://github.com/SlassGear/baiduwangpan-cli")
 
     def example_only(self):
         shutil.copy(Path(__file__).resolve().parent.parent / "config.example.toml", self.dir)
