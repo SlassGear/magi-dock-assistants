@@ -1,6 +1,6 @@
 # Magi Dock Assistants
 
-Ready-made assistants for [SG-00 Magi Dock](https://github.com/SlassGear/magi-dock) (part of [SlassGear](https://slassgear.com), formerly **Agent Workbench**): mail, code review, calendar, release and site watching, a Bilibili channel helper, and Quark Drive. Install one in a click; it asks what it needs the first time you use it.
+Ready-made assistants for [SG-00 Magi Dock](https://github.com/SlassGear/magi-dock) (part of [SlassGear](https://slassgear.com), formerly **Agent Workbench**): mail, code review, calendar, release and site watching, a Bilibili channel helper, Quark Drive, and Baidu Netdisk. Install one in a click; it asks what it needs the first time you use it.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Magi Dock](https://img.shields.io/badge/for-SG--00%20Magi%20Dock-f59e0b)](https://github.com/SlassGear/magi-dock)
@@ -20,6 +20,7 @@ This repository is a **catalog**: each top-level folder is one assistant's defin
 | [`release-watch`](release-watch) | Release watch | Watches the GitHub projects you depend on and summarizes the releases that matter to you. | daily at 09:00 |
 | [`site-watch`](site-watch) | Site watch | Checks your websites and tells you only when one goes down, comes back, or its certificate is about to expire. | every 15 min |
 | [`quark`](quark) | Quark Drive | Lists, uploads, downloads and organises files on Quark Drive (夸克网盘), and creates or saves share links, through the unofficial [kuake](https://github.com/zhangjingwei/kuake_cli) CLI pinned by SHA-256. You sign in by scanning a QR code in a browser window it opens; shares, deletes and moves wait for your approval. | none (on request) |
+| [`baidu-netdisk`](baidu-netdisk) | Baidu Netdisk | Lists, searches and reads files on Baidu Netdisk (百度网盘), uploads, downloads and organises them, and creates or saves share links, through the unofficial [bdp](https://github.com/SlassGear/baiduwangpan-cli) CLI pinned by commit. You sign in in a browser window it opens; shares, deletes and moves wait for your approval. | none (on request) |
 
 Each works with Claude Code and Codex: one procedure (`AGENTS.md`) and one set of skills (`.agents/skills/`) that both read. Routines stay off until you finish setting the assistant up.
 

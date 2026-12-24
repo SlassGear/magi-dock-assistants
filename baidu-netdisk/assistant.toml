@@ -1,0 +1,50 @@
+# Baidu Netdisk: settings Magi Dock reads. After editing, run
+# `magi-dock assistant reload` (or Reload assistants in Moss's menu).
+name = "Baidu Netdisk"
+agent = "claude"
+icon = "toolbox"
+sessions = "per-task"
+memory = "state"
+# What the page shows about it (its home card): one line on what it does,
+# what it can do, and requests to try. Keep them true when the procedure
+# changes.
+description = "Manages your Baidu Netdisk: searches and reads files, uploads, downloads, creates shares and organises"
+capabilities = [
+  "Lists and searches files, and reads or previews them without downloading",
+  "Uploads files from this computer and downloads files from the drive to it",
+  "Creates or cancels share links (always with a passcode) and saves others' shares",
+  "Finds duplicate files, and browses and downloads group files",
+  "Creates folders, moves, copies, renames and deletes (asks you before any change)",
+]
+examples = [
+  "List the files in my Baidu Netdisk's root folder",
+  "Find the PDFs about invoices",
+  "Upload ~/Videos/demo.mp4 to /Footage/",
+  "Create a share of /Resources/assets.zip",
+]
+# What it needs from you; setup asks for it, one step at a time.
+requires = [
+  "A Baidu Netdisk account and Google Chrome or Edge: you sign in in a browser window; the login stays on this computer in ~/.bdp/ and ~/.config/BaiduPCS-Go/",
+  "git, curl and Node.js 22.16+ (22.x) or 24+ on this computer",
+]
+# false until its setup is done: the page offers to set it up.
+ready = false
+# No routines: it works when asked.
+
+# The card in Simplified Chinese; a key left out shows the English above.
+[translations."zh-Hans"]
+name = "百度网盘助手"
+description = "管理你的百度网盘：搜索和读取文件、上传、下载、创建分享和整理"
+capabilities = [
+  "列出和搜索文件，不下载就能读取或预览",
+  "上传本机文件，下载网盘文件到本机",
+  "创建或取消分享链接（都带提取码），转存别人的分享",
+  "查找重复文件，浏览和下载群文件",
+  "建文件夹、移动、复制、重命名、删除（改动前先问你）",
+]
+examples = [
+  "列出我百度网盘根目录的文件",
+  "找出和发票相关的 PDF",
+  "把 ~/Videos/demo.mp4 上传到 /视频素材/",
+  "给 /资源/素材包.zip 创建一个分享",
+]
