@@ -96,6 +96,7 @@ The 12:00 session, or the user saying "处理评论" (run `uv run tools/bili_com
 - The scripts use bilibili's unofficial web APIs: keep requests few (the scripts pause between calls); on a 412 or -352 (risk control), stop and report rather than retry in a loop.
 - The cookie file is a credential: never read, print or copy it; only the scripts open it.
 - Anything posted with a link to another site (netdisk, GitHub…) is checked as a signed-out visitor sees it: the scripts do it after `send` and `apply`, and again later (`inbox`, `bili_promo.py verify`). Report it as done only when it shows normally; a folded, hidden or missing one goes to the user with a link-free alternative.
+- In operations reports, packaging reviews and advice, any attribution to bilibili's recommendation or traffic rules must follow the copywriting skill's source grading (`[官方]` / `[接口]` / `[经验]`) and check the channel's own history first; never state unverified community folklore (such as claiming frequent uploads dilute CTR or trigger throttling) as platform fact.
 
 ## Base capabilities
 

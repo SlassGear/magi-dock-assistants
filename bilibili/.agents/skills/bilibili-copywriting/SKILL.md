@@ -73,7 +73,7 @@ description: B 站投稿包装规范：标题、标签、简介、封面、分�
 
 **避免**
 
-- 标题和内容不符：观众点开就走会造成负反馈。B 站改用播放分钟数作为外显指标，目的之一就是压标题党 [官方]。
+- 标题和内容不符：观众点开就走会造成负反馈。B 站虽于 2024-05-22 取消了前台“播放分钟数”外显改版，但官方明确确认播放时长已是推荐算法的核心统计因素，用来压制标题党和水分播放 [官方]。
 - 拉踩同类作品、工具或创作者，挑动对立（"XX 已死""XX 垃圾"）：游戏区等是清朗行动的重点处罚对象 [经验]。
 - 用"震惊""不看后悔"等夸张词。
 - 用无意义或挑衅性的文字。
@@ -145,7 +145,7 @@ description: B 站投稿包装规范：标题、标签、简介、封面、分�
 
 ## 推荐和转化
 
-- **平台取向**：B 站重视观看时长 [官方]。外显指标改成了播放分钟数；2025 年第四季度，5 分钟以上视频的播放时长同比增长 20%。对中长的技术视频有利。
+- **平台取向**：B 站重视观看时长 [官方]。2023 年曾拟用播放分钟数替代前台播放量，2024-05-22 社区产品负责人公开宣布取消前台外显改版，但确认“播放时长已成为推荐算法中非常重要的统计因素”；2025 年第四季度 5 分钟以上视频播放时长同比增长 20%，对中长技术视频有利。
 - **推荐链路的共识** [经验]：
   - 新稿先进小流量池，看点击率、前几秒留存和完播。
   - 再看点赞、投币、收藏、评论、分享，决定是否扩大推荐。
@@ -189,7 +189,7 @@ description: B 站投稿包装规范：标题、标签、简介、封面、分�
 - 投稿接口文档（标题、简介、标签上限，tid 和新分区）：https://github.com/BACNext/bilibili-API-collect-backup/blob/master/docs/creativecenter/upload.md
 - 新分区编号：https://docs.rs/crate/bpi-rs/0.1.3/source/src/video/video_zone_v2.rs
 - AI 生成内容标识：https://m.thepaper.cn/newsDetail_forward_31523045
-- 播放分钟数：https://www.jiemian.com/article/7326460.html
+- 播放分钟数（2023 官宣）：https://www.jiemian.com/article/7326460.html ；2024-05-22 B 站社区与产品负责人方方（@云无极sama）公开回应取消外显改版、确认播放时长仍是推荐算法核心因素
 - YouTube 点击率说明：https://support.google.com/youtube/answer/7628154
 - 经验文章：https://www.bilibili.com/read/cv46159672 、https://www.huasheng.ai/insights/bilibili-video-best-practices/ 、https://www.bilibili.com/opus/517638323328040669
 - 活动要求示例，AI 创造公开赛（2026）：https://www.bilibili.com/read/cv50079493
