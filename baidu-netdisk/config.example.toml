@@ -7,6 +7,6 @@
 # repository first.
 [bdp]
 repo = "https://github.com/SlassGear/baiduwangpan-cli"
-commit = "573ae56b8c14c6b6a208306652d5b64f14b7c87d"
+commit = "2aa32915972ab867b98fa82c7e604ed65380e446"
 # Where it is kept, relative to this folder (not in git).
 dir = "bin/baiduwangpan-cli"
